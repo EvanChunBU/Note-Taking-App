@@ -1,0 +1,1486 @@
+
+:root {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+  color: #e9e9e9;
+  background: #131313;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  background: #131313;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.app {
+  display: flex;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  background: #131313;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+  width: 250px;
+  min-width: 250px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #111111;
+  border-right: 1px solid #272727;
+  padding: 18px 12px;
+  overflow: hidden;
+}
+
+.sidebar h2 {
+  margin: 0 0 20px;
+  padding: 0 8px;
+  font-size: 20px;
+  font-weight: 700;
+  color: #f5f5f5;
+  letter-spacing: -0.4px;
+}
+
+.sidebar > button {
+  width: 100%;
+  padding: 11px 12px;
+  margin-bottom: 8px;
+  border: 1px solid #383838;
+  border-radius: 8px;
+  background: #262626;
+  color: #f2f2f2;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  transition: background 0.15s;
+}
+
+.sidebar > button:hover {
+  background: #343434;
+}
+
+.sidebar > .new-folder-button {
+  background: #1b1b1b;
+}
+
+.sidebar > .new-folder-button:hover {
+  background: #2d2d2d;
+}
+
+/* FOLDER CREATION */
+
+.folder-create-form {
+  padding: 10px;
+  margin-bottom: 12px;
+  border: 1px solid #2e2e2e;
+  border-radius: 8px;
+  background: #161616;
+}
+
+.folder-create-input {
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid #4a4a4a;
+  border-radius: 6px;
+  outline: none;
+  background: #151515;
+  color: #f0f0f0;
+  font-size: 13px;
+}
+
+.folder-create-input:focus {
+  border-color: #b3b3b3;
+}
+
+.folder-create-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 9px;
+}
+
+.folder-create-actions button {
+  flex: 1;
+  padding: 7px 8px;
+  border: 1px solid #373737;
+  border-radius: 6px;
+  background: #2b2b2b;
+  color: #f1f1f1;
+  font-size: 12px;
+}
+
+.folder-create-actions button:hover {
+  background: #3d3d3d;
+}
+
+/* FOLDER TREE */
+
+.root-folder {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 36px;
+  padding: 8px 12px;
+  margin-top: 12px;
+  margin-bottom: 6px;
+  border-radius: 7px;
+  color: #dbdbdb;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.root-folder:hover {
+  background: #1e1e1e;
+}
+
+.root-folder span {
+  font-size: 18px;
+}
+
+.note-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 3px 0 20px;
+}
+
+.folder-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 34px;
+  padding-top: 5px;
+  padding-right: 8px;
+  padding-bottom: 5px;
+  border-radius: 6px;
+  color: #dadada;
+  font-size: 13px;
+  cursor: grab;
+  transition: background 0.12s;
+}
+
+.folder-item:hover:not(.folder-active) {
+  background: #1a1a1a;
+}
+
+.folder-active {
+  background: #242424;
+  color: #f5f5f5;
+  font-weight: 600;
+}
+
+.folder-toggle {
+  flex: 0 0 19px;
+  width: 19px;
+  height: 23px;
+  padding: 0;
+  margin-right: 3px;
+  border: none;
+  background: transparent;
+  color: #bebebe;
+  text-align: center;
+  font-size: 14px;
+}
+
+.folder-toggle:hover {
+  color: white;
+}
+
+.folder-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  cursor: grab;
+}
+
+/* NOTES */
+
+.note-item {
+  margin: 3px 3px 3px 8px;
+  padding: 9px 11px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  cursor: grab;
+  position: relative;
+  transition: background 0.12s;
+}
+
+.note-item::before {
+  content: "";
+  position: absolute;
+  left: -7px;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: #2e2e2e;
+  opacity: 0.55;
+}
+
+.note-item:hover {
+  background: #1e1e1e;
+}
+
+.note-item.active {
+  background: #272727;
+  border-color: #373737;
+}
+
+.note-item.active::before {
+  background: #c3c3c3;
+  opacity: 0.85;
+}
+
+.note-title {
+  color: #ededed;
+  font-size: 13px;
+  font-weight: 550;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.note-id {
+  margin-top: 5px;
+  color: #868686;
+  font-size: 10px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* POINTER DRAG AND DROP */
+
+.folder-item,
+.note-item,
+.root-folder,
+.folder-name,
+.note-title,
+.note-id {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.folder-item,
+.note-item {
+  touch-action: none;
+}
+
+.notes-pointer-dragging,
+.notes-pointer-dragging * {
+  cursor: grabbing !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+}
+
+.folder-item.drop-target,
+.root-folder.drop-target {
+  background: #3c3c3c;
+  outline: 2px dashed #bebebe;
+  outline-offset: -2px;
+  color: #ffffff;
+}
+
+/* CURRENT NOTE LOCATION */
+
+.folder-breadcrumb {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 12px;
+  color: #cbcbcb;
+  font-size: 12px;
+  font-weight: 550;
+}
+
+.breadcrumb-separator {
+  color: #7e7e7e;
+  margin: 0 5px;
+}
+
+/* MAIN EDITOR */
+
+.editor {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 30px 30px 8px;
+  overflow: hidden;
+  background: #131313;
+}
+
+.editor-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.title-input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 0;
+  border: none;
+  border-bottom: 1px solid transparent;
+  outline: none;
+  background: transparent;
+  color: #f5f5f5;
+  font-size: 29px;
+  font-weight: 700;
+  letter-spacing: -0.7px;
+}
+
+.title-input:focus {
+  border-bottom-color: #535353;
+}
+
+.title-input::placeholder {
+  color: #737373;
+}
+
+.delete-button {
+  padding: 8px 13px;
+  border: 1px solid #3e3e3e;
+  border-radius: 7px;
+  background: #1a1a1a;
+  color: #d5d5d5;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.delete-button:hover {
+  background: #282828;
+}
+
+/* EDIT / SPLIT / PREVIEW */
+
+.view-toolbar {
+  display: flex;
+  gap: 5px;
+  padding: 4px;
+  margin-bottom: 14px;
+  align-self: flex-start;
+  border: 1px solid #2a2a2a;
+  border-radius: 9px;
+  background: #161616;
+}
+
+.view-toolbar button {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #bcbcbc;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.view-toolbar button:hover {
+  background: #262626;
+  color: #f2f2f2;
+}
+
+.view-toolbar button.selected {
+  background: #3c3c3c;
+  color: white;
+}
+
+/* MARKDOWN WORKSPACE */
+
+.note-workspace {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+  border: 1px solid #282828;
+  border-radius: 10px;
+  background: #111111;
+}
+
+.markdown-editor,
+.markdown-preview {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  overflow-y: auto;
+}
+
+.markdown-editor {
+  display: block;
+  resize: none;
+  padding: 22px 24px;
+  border: none;
+  outline: none;
+  background: #111111;
+  color: #eaeaea;
+  font-family: "SFMono-Regular", Consolas, Monaco, monospace;
+  font-size: 13px;
+  line-height: 1.8;
+  tab-size: 2;
+}
+
+.markdown-editor::placeholder {
+  color: #757575;
+}
+
+.markdown-preview {
+  padding: 22px 28px;
+  color: #e7e7e7;
+  font-size: 14px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+
+.note-workspace.split .markdown-editor {
+  border-right: 1px solid #282828;
+}
+
+.note-workspace.edit .markdown-editor {
+  flex: 1 1 100%;
+}
+
+.note-workspace.preview .markdown-preview {
+  flex: 1 1 100%;
+}
+
+/* MARKDOWN TYPOGRAPHY */
+
+.markdown-preview h1,
+.markdown-preview h2,
+.markdown-preview h3,
+.markdown-preview h4 {
+  color: #f5f5f5;
+  line-height: 1.3;
+}
+
+.markdown-preview h1 {
+  font-size: 26px;
+  border-bottom: 1px solid #2c2c2c;
+  padding-bottom: 12px;
+}
+
+.markdown-preview h2 {
+  font-size: 21px;
+  margin-top: 28px;
+}
+
+.markdown-preview h3 {
+  font-size: 17px;
+}
+
+.markdown-preview p {
+  margin: 0 0 15px;
+}
+
+.markdown-preview a {
+  color: #c5c5c5;
+}
+
+.markdown-preview a:hover {
+  color: #dcdcdc;
+}
+
+.markdown-preview strong {
+  color: #f5f5f5;
+}
+
+.markdown-preview blockquote {
+  margin: 18px 0;
+  padding: 7px 18px;
+  border-left: 3px solid #848484;
+  background: #1b1b1b;
+  color: #cecece;
+}
+
+.markdown-preview code {
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: #262626;
+  color: #e5e5e5;
+  font-family: "SFMono-Regular", Consolas, monospace;
+  font-size: 0.9em;
+}
+
+.markdown-preview pre {
+  padding: 16px;
+  border: 1px solid #2d2d2d;
+  border-radius: 8px;
+  background: #131313;
+  overflow-x: auto;
+}
+
+.markdown-preview pre code {
+  padding: 0;
+  background: transparent;
+  color: #ebebeb;
+}
+
+.markdown-preview ul,
+.markdown-preview ol {
+  padding-left: 25px;
+  margin: 12px 0;
+}
+
+.markdown-preview li {
+  margin-bottom: 5px;
+}
+
+.markdown-preview hr {
+  border: none;
+  border-top: 1px solid #313131;
+  margin: 24px 0;
+}
+
+/* TABLES */
+
+.markdown-preview table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 18px 0;
+  font-size: 13px;
+}
+
+.markdown-preview th,
+.markdown-preview td {
+  padding: 10px 12px;
+  border: 1px solid #323232;
+  text-align: left;
+}
+
+.markdown-preview th {
+  background: #252525;
+  color: #f5f5f5;
+  font-weight: 650;
+}
+
+.markdown-preview tr:nth-child(even) {
+  background: #1a1a1a;
+}
+
+/* MATH */
+
+.markdown-preview .katex-display {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 12px 0;
+}
+
+.markdown-preview .katex {
+  color: #f0f0f0;
+}
+
+/* STATUS BAR */
+
+.status-bar {
+  flex-shrink: 0;
+  min-height: 27px;
+  padding: 8px 14px 4px;
+  color: #9c9c9c;
+  font-size: 11px;
+  text-align: right;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* EMPTY AND LOADING STATES */
+
+.empty-state {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #b3b3b3;
+}
+
+.empty-state h2 {
+  margin-bottom: 6px;
+  color: #e9e9e9;
+}
+
+.empty-state p {
+  font-size: 13px;
+}
+
+.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100vw;
+  height: 100vh;
+  background: #131313;
+  color: #d1d1d1;
+}
+
+/* SCROLLBARS */
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #323232;
+  border-radius: 8px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #565656;
+}
+
+/* SMALL WINDOWS */
+
+@media (max-width: 750px) {
+  .sidebar {
+    width: 210px;
+    min-width: 210px;
+  }
+
+  .editor {
+    padding: 20px 16px 8px;
+  }
+
+  .title-input {
+    font-size: 23px;
+  }
+
+  .markdown-editor,
+  .markdown-preview {
+    padding: 16px;
+  }
+}
+
+/* ALL NOTES PAGE */
+.all-notes-view { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.all-notes-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+.all-notes-heading h1 { margin: 0 0 7px; color: #f5f5f5; font-size: 28px; }
+.all-notes-heading p { margin: 0; color: #b5b5b5; font-size: 13px; }
+.all-notes-count { white-space: nowrap; color: #cbcbcb; background: #1f1f1f; border: 1px solid #313131; padding: 7px 11px; border-radius: 20px; font-size: 12px; }
+.all-notes-controls { display: flex; gap: 10px; margin-bottom: 18px; }
+.all-notes-controls input, .all-notes-controls select { border: 1px solid #323232; background: #161616; color: #eeeeee; border-radius: 8px; padding: 11px 13px; outline: none; font-size: 13px; }
+.all-notes-controls input { flex: 1; min-width: 0; }
+.all-notes-controls input:focus, .all-notes-controls select:focus { border-color: #bebebe; }
+.all-notes-results { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 9px; padding: 2px 4px 20px 0; }
+.all-notes-result { width: 100%; display: flex; align-items: flex-start; gap: 14px; text-align: left; border: 1px solid #2a2a2a; border-radius: 10px; background: #161616; color: inherit; padding: 16px; }
+.all-notes-result:hover { background: #212121; border-color: #626262; }
+.all-notes-result-icon { color: #bfbfbf; font-size: 22px; line-height: 1; }
+.all-notes-result-details { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.all-notes-result-title { color: #f5f5f5; font-size: 15px; font-weight: 650; overflow-wrap: anywhere; }
+.all-notes-result-folder { color: #bdbdbd; font-size: 12px; overflow-wrap: anywhere; }
+.all-notes-result-excerpt { color: #9a9a9a; font-size: 12px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; max-width: 100%; }
+.all-notes-empty { color: #b3b3b3; padding: 20px; text-align: center; }
+@media (max-width: 650px) { .all-notes-controls { flex-direction: column; } .all-notes-heading h1 { font-size: 23px; } }
+
+
+/* TRASH */
+.trash-nav { display: flex; align-items: center; gap: 9px; padding: 9px 12px; margin: 3px 0 8px; border-radius: 7px; color: #dbdbdb; font-size: 13px; cursor: pointer; }
+.trash-nav:hover { background: #1e1e1e; }
+.trash-nav:focus-visible { outline: 2px solid #bebebe; }
+.trash-count { margin-left: auto; color: #bcbcbc; }
+.trash-empty-button, .trash-actions button { padding: 9px 12px; border: 1px solid #373737; border-radius: 7px; background: #2b2b2b; color: #f1f1f1; font-size: 12px; }
+.trash-empty-button:hover:not(:disabled), .trash-actions button:hover:not(:disabled) { background: #3d3d3d; }
+.trash-result { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px; border: 1px solid #2a2a2a; border-radius: 10px; background: #161616; }
+.trash-result-details { display: flex; flex-direction: column; gap: 6px; min-width: 0; color: #b5b5b5; font-size: 12px; overflow-wrap: anywhere; }
+.trash-result-details strong { color: #f5f5f5; font-size: 15px; }
+.trash-actions { display: flex; gap: 8px; flex-shrink: 0; }
+.trash-actions .trash-delete-button { border-color: #3e3e3e; background: #1a1a1a; color: #d5d5d5; }
+.trash-actions .trash-delete-button:hover:not(:disabled) { background: #282828; }
+@media (max-width: 750px) { .trash-result { align-items: flex-start; flex-direction: column; } .trash-actions { flex-wrap: wrap; } }
+
+/* FOLDER RENAME / DELETE ACTIONS */
+.folder-action {
+  flex: 0 0 22px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #bebebe;
+  font-size: 15px;
+  opacity: 0;
+}
+.folder-item:hover .folder-action,
+.folder-action:focus-visible { opacity: 1; }
+.folder-action:hover { background: #2c2c2c; color: #fff; }
+.folder-action-delete:hover { background: #313131; color: #fff; }
+.folder-rename-form {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 3px;
+}
+.folder-rename-form input {
+  min-width: 0;
+  flex: 1;
+  padding: 4px 6px;
+  border: 1px solid #6e6e6e;
+  border-radius: 4px;
+  background: #131313;
+  color: #f5f5f5;
+  font-size: 12px;
+}
+.folder-rename-form button {
+  padding: 2px 5px;
+  border: 0;
+  border-radius: 4px;
+  background: #262626;
+  color: #f1f1f1;
+}
+
+/* Archived folder preview in Trash */
+.trash-folder-result { align-items: flex-start; }
+.trash-folder-toggle { align-self: flex-start; border: 0; padding: 4px 0; background: transparent; color: #cdcdcd; cursor: pointer; font-size: 12px; }
+.trash-folder-toggle:hover { color: #fff; }
+.trash-folder-contents { display: flex; flex-direction: column; gap: 6px; margin-top: 5px; padding: 10px 14px; border-left: 2px solid #373737; background: #111111; border-radius: 4px; }
+.trash-folder-contents span { overflow-wrap: anywhere; }
+
+/* Folder deletion: explicit, non-native confirmation dialog */
+.folder-delete-overlay { position: fixed; inset: 0; z-index: 10000; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(0, 0, 0, .72); }
+.folder-delete-dialog { width: min(100%, 440px); padding: 24px; border: 1px solid #505050; border-radius: 12px; background: #161616; color: #f1f1f1; box-shadow: 0 20px 60px rgba(0, 0, 0, .45); }
+.folder-delete-dialog h2 { margin: 0 0 12px; font-size: 20px; }
+.folder-delete-dialog p { line-height: 1.55; overflow-wrap: anywhere; }
+.folder-delete-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
+.folder-delete-actions button { padding: 9px 14px; border: 1px solid #595959; border-radius: 7px; background: #252525; color: #fff; cursor: pointer; }
+.folder-delete-actions .folder-delete-confirm { background: #525252; border-color: #797979; }
+.folder-delete-actions button:focus-visible { outline: 2px solid #d7d7d7; outline-offset: 2px; }
+
+
+/* Cmd+K global quick switcher */
+.quick-switcher-overlay {
+  position: fixed; inset: 0; z-index: 11000; display: flex;
+  align-items: flex-start; justify-content: center; padding: min(17vh, 130px) 18px 20px;
+  background: rgba(7, 7, 7, .76);
+}
+.quick-switcher-dialog {
+  width: min(100%, 610px); max-height: min(70vh, 600px); display: flex; flex-direction: column;
+  overflow: hidden; background: #161616; color: #f1f1f1;
+  border: 1px solid #505050; border-radius: 12px; box-shadow: 0 22px 70px rgba(0, 0, 0, .55);
+}
+.quick-switcher-search { display: flex; align-items: center; gap: 10px; padding: 13px 16px; border-bottom: 1px solid #2f2f2f; }
+.quick-switcher-search > span { font-size: 25px; color: #bbbbbb; }
+.quick-switcher-search input {
+  flex: 1; min-width: 0; border: none; outline: none; background: transparent;
+  color: #f5f5f5; font-size: 15px;
+}
+.quick-switcher-search input::placeholder { color: #969696; }
+.quick-switcher-search button {
+  padding: 4px 7px; border: 1px solid #505050; border-radius: 5px;
+  background: #232323; color: #c8c8c8; cursor: pointer;
+}
+.quick-switcher-results { overflow-y: auto; padding: 7px; }
+.quick-switcher-result {
+  width: 100%; display: flex; flex-direction: column; gap: 4px; text-align: left;
+  padding: 11px 13px; border: 1px solid transparent; border-radius: 7px;
+  background: transparent; color: #f5f5f5; cursor: pointer;
+}
+.quick-switcher-result:hover, .quick-switcher-active { background: #2c2c2c; border-color: #585858; }
+.quick-switcher-result-title { font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.quick-switcher-result-folder { color: #bcbcbc; font-size: 12px; overflow-wrap: anywhere; }
+.quick-switcher-empty { padding: 22px 14px; text-align: center; color: #c0c0c0; }
+.quick-switcher-footer {
+  display: flex; gap: 17px; padding: 10px 16px; border-top: 1px solid #2f2f2f;
+  color: #b2b2b2; font-size: 11px;
+}
+
+/* Reorder indicators for mixed notes and folders */
+.note-item.sort-before, .folder-item.sort-before { box-shadow: inset 0 3px 0 #c2c2c2; }
+.note-item.sort-after, .folder-item.sort-after { box-shadow: inset 0 -3px 0 #c2c2c2; }
+
+/* Expanded folder contents are drop targets, including empty folders. */
+.folder-contents-drop-zone {
+  min-height: 14px;
+  border-radius: 5px;
+  margin-left: 8px;
+}
+.folder-contents-drop-zone.contents-drop-target {
+  background: rgba(145, 145, 145, 0.13);
+  box-shadow: inset 3px 0 0 #c2c2c2;
+}
+.note-list.root-list-drop-target {
+  background: rgba(145, 145, 145, 0.09);
+  box-shadow: inset 3px 0 0 #c2c2c2;
+}
+
+/* Explicit insertion/append areas for dragging into expanded folders. */
+.folder-drop-end { min-height: 20px; border-radius: 4px; }
+.folder-drop-end:hover { background: rgba(177, 177, 177, .10); }
+.root-drop-end { min-height: 36px; }
+
+/* Optional All Notes sidebar shortcut */
+.sidebar-heading-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.sidebar-heading-row h2 {
+  margin: 0;
+  flex: 1;
+}
+.sidebar-heading-row .sidebar-visibility-toggle {
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  padding: 0;
+  margin: 0;
+  border: 1px solid #383838;
+  border-radius: 7px;
+  background: #222222;
+  color: #d2d2d2;
+  cursor: pointer;
+  font-size: 19px;
+}
+.sidebar-heading-row .sidebar-visibility-toggle:hover {
+  background: #323232;
+  color: #f5f5f5;
+}
+
+/* Compact note actions menu: opens sideways to the left of the three-dot button. */
+.note-actions { position: relative; flex-shrink: 0; }
+.note-actions-trigger {
+  display: flex; align-items: center; justify-content: center;
+  width: 42px; height: 42px; padding: 0; border-radius: 9px;
+  border: 1px solid transparent; background: transparent; color: #e7e7e7;
+  font-size: 28px; line-height: 1; cursor: pointer;
+}
+.note-actions-trigger:hover, .note-actions-trigger[aria-expanded="true"] {
+  background: transparent; border-color: transparent; color: #ffffff;
+}
+.note-actions-menu {
+  position: absolute; top: 0; right: calc(100% + 10px); z-index: 100;
+  min-width: 190px; padding: 6px; border-radius: 10px;
+  border: 1px solid #434343; background: #1a1a1a;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, .35);
+}
+.note-actions-delete {
+  width: 100%; padding: 11px 13px; border: 0; border-radius: 7px;
+  background: transparent; color: #d1d1d1; text-align: left;
+  font-size: 13px; cursor: pointer;
+}
+.note-actions-delete:hover { background: rgba(99, 99, 99, .18); }
+
+/* Three-dot menu options: vertical dots and All Notes visibility. */
+.note-actions-trigger { font-size: 27px; }
+.note-actions-toggle {
+  width: 100%; padding: 11px 13px; border: 0; border-radius: 7px;
+  background: transparent; color: #e7e7e7; text-align: left;
+  font-size: 13px; cursor: pointer; display: flex;
+  align-items: center; justify-content: space-between; gap: 16px;
+}
+.note-actions-toggle:hover { background: rgba(177, 177, 177, .13); }
+.note-actions-toggle-state { color: #bcbcbc; font-size: 12px; }
+.note-actions-divider { height: 1px; margin: 4px 7px; background: #313131; }
+
+/* Folder picker opens sideways from the note options menu. */
+.note-actions-move-wrap { position: relative; }
+.move-to-submenu {
+  position: absolute; right: calc(100% + 8px); top: -7px;
+  width: 244px; padding: 7px; z-index: 110;
+  border: 1px solid #434343; border-radius: 10px;
+  background: #1a1a1a; box-shadow: 0 14px 34px rgba(0, 0, 0, .35);
+}
+.move-to-submenu-title { padding: 7px 9px 9px; color: #bcbcbc; font-size: 12px; }
+.move-to-submenu-scroll { max-height: min(340px, 55vh); overflow-y: auto; }
+.move-to-root, .move-to-folder-choice, .move-to-expand {
+  border: 0; background: transparent; color: #e7e7e7; cursor: pointer;
+  font: inherit;
+}
+.move-to-root { width: 100%; display: flex; gap: 9px; align-items: center;
+  padding: 9px 10px; border-radius: 6px; text-align: left; font-size: 13px; }
+.move-to-folder-row { display: flex; align-items: center; min-width: 0; }
+.move-to-expand { width: 20px; flex-shrink: 0; padding: 7px 0; color: #bcbcbc; }
+.move-to-folder-choice { display: flex; align-items: center; gap: 7px; min-width: 0;
+  flex: 1; padding: 8px 6px; text-align: left; border-radius: 6px; font-size: 13px; }
+.move-to-folder-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.move-to-current { margin-left: auto; color: #c3c3c3; }
+.move-to-root:hover:not(:disabled), .move-to-folder-choice:hover:not(:disabled),
+.move-to-expand:hover:not(:disabled) { background: rgba(177, 177, 177, .13); }
+.move-to-root:disabled, .move-to-folder-choice:disabled { opacity: .55; cursor: default; }
+.move-to-empty { padding: 10px; color: #bcbcbc; font-size: 12px; }
+
+/* Monochrome theme: ChatGPT-inspired charcoal, white and neutral gray. */
+:root { color: #ececec; background: #212121; color-scheme: dark; }
+body, .app, .editor { background: #212121; }
+.sidebar { background: #171717; border-right-color: #343434; }
+.sidebar h2, .title-input { color: #f5f5f5; }
+.note-item.active, .folder-active { background: #303030; border-color: #454545; }
+.note-item:hover, .folder-item:hover:not(.folder-active), .root-folder:hover { background: #292929; }
+.note-item.active::before { background: #d4d4d4; }
+.note-actions-menu, .move-to-submenu { background: #2b2b2b; border-color: #484848; }
+.note-actions-toggle:hover, .note-actions-delete:hover,
+.move-to-root:hover:not(:disabled), .move-to-folder-choice:hover:not(:disabled),
+.move-to-expand:hover:not(:disabled) { background: #3a3a3a; }
+.note-actions-delete { color: #e1e1e1; }
+.note-actions-trigger { background: transparent; border-color: transparent; color: #c9c9c9; }
+.note-actions-trigger:hover, .note-actions-trigger[aria-expanded="true"] { background: transparent; border-color: transparent; color: #fff; }
+
+
+/* Near-black monochrome theme: neutral grays reserved for selection and menus. */
+:root { background: #080808; color: #f3f3f3; color-scheme: dark; }
+html, body, #root, .app, .editor { background: #080808; }
+.sidebar { background: #050505; border-right-color: #202020; }
+.editor-header { background: #080808; border-bottom-color: #202020; }
+.title-input { background: transparent; color: #f6f6f6; }
+.note-item, .folder-item, .root-folder { background: transparent; }
+.note-item.active, .folder-active { background: #303030; border-color: #404040; }
+.note-item:hover:not(.active), .folder-item:hover:not(.folder-active), .root-folder:hover { background: #1c1c1c; }
+.note-actions-menu, .move-to-submenu { background: #242424; border-color: #444444; }
+.note-actions-toggle:hover, .note-actions-delete:hover,
+.move-to-root:hover:not(:disabled), .move-to-folder-choice:hover:not(:disabled),
+.move-to-expand:hover:not(:disabled) { background: #373737; }
+.note-actions-trigger, .note-actions-trigger:hover,
+.note-actions-trigger[aria-expanded="true"] { background: transparent; border-color: transparent; }
+.all-notes-result, .trash-result, .trash-folder-contents { background: #0b0b0b; }
+.all-notes-result:hover { background: #202020; }
+.all-notes-controls input, .all-notes-controls select,
+.folder-rename-form input { background: #101010; }
+.all-notes-count { background: #171717; }
+.quick-switcher-dialog, .folder-delete-dialog { background: #171717; }
+.quick-switcher-result:hover, .quick-switcher-active { background: #303030; }
+.trash-nav:hover { background: #202020; }
+
+/* Matched near-black surfaces: editor = sidebar; selection = menus. */
+.editor, .editor-header, .note-workspace, .markdown-editor, .markdown-preview { background: #050505; }
+.note-item.active, .folder-active, .quick-switcher-active { background: #242424; }
+
+/* Configurable selection and menu color; black workspace remains unchanged. */
+.app .note-actions-menu, .app .move-to-submenu, .app .note-color-submenu { background: var(--notes-ui-shade, #242424); }
+.app .note-item.active, .app .folder-active, .app .quick-switcher-active { background: var(--notes-ui-shade, #242424); }
+.note-actions-color-wrap { position: relative; }
+.note-color-submenu {
+  position: absolute; right: calc(100% + 8px); top: -7px; z-index: 120;
+  width: 215px; padding: 10px; border: 1px solid #444;
+  border-radius: 10px; box-shadow: 0 14px 34px rgba(0,0,0,.5);
+  color: #f5f5f5;
+}
+.note-color-title { font-size: 12px; margin: 3px 2px 12px; color: #f0f0f0; }
+.note-color-presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+.note-color-swatch { height: 34px; border: 1px solid #777; border-radius: 7px; color: white; cursor: pointer; font-size: 17px; }
+.note-color-swatch[aria-pressed="true"] { outline: 2px solid #eee; outline-offset: 2px; }
+.note-color-custom { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 13px; font-size: 12px; }
+.note-color-custom input { width: 44px; height: 30px; padding: 0; background: transparent; border: 0; cursor: pointer; }
+.note-color-reset { width: 100%; margin-top: 10px; padding: 8px; border: 1px solid #666; border-radius: 6px; background: #111; color: #eee; cursor: pointer; }
+.note-color-reset:hover { background: #333; }
+
+/* Global interface color: selected color is the base for the entire app.
+   Neutral lightness blends maintain readable contrast and distinct surfaces. */
+.app {
+  --notes-base: var(--notes-ui-shade, #050505);
+  --notes-panel: var(--notes-menu-color, #242424);
+  --notes-raised: #383838;
+  --notes-selected: var(--notes-menu-color, #242424);
+  --notes-hover: #292929;
+  --notes-border: var(--notes-line-color, #292929);
+  background: var(--notes-base);
+}
+.app .sidebar, .app .editor, .app .editor-header,
+.app .note-workspace, .app .markdown-editor, .app .markdown-preview,
+.app .all-notes-view, .app .trash-view, .app .empty-state {
+  background: var(--notes-base);
+}
+.app .sidebar { border-right-color: var(--notes-border); }
+.app .editor-header { border-bottom-color: var(--notes-border); }
+.app .note-item.active, .app .folder-active, .app .quick-switcher-active,
+.app .sidebar .active, .app .trash-nav.active { background: var(--notes-selected); }
+.app .note-item:hover:not(.active), .app .folder-item:hover:not(.folder-active),
+.app .root-folder:hover, .app .all-notes-result:hover,
+.app .quick-switcher-result:hover, .app .trash-nav:hover {
+  background: var(--notes-hover);
+}
+.app .note-actions-menu, .app .move-to-submenu, .app .note-color-submenu,
+.app .quick-switcher-dialog, .app .folder-delete-dialog {
+  background: var(--notes-panel);
+  border-color: var(--notes-border);
+}
+.app .all-notes-result, .app .trash-result, .app .trash-folder-contents,
+.app .folder-create-form, .app .folder-rename-form,
+.app .all-notes-count { background: var(--notes-panel); border-color: var(--notes-border); }
+.app .all-notes-controls input, .app .all-notes-controls select,
+.app .folder-rename-form input, .app .folder-create-input,
+.app .quick-switcher-search input { background: var(--notes-raised); border-color: var(--notes-border); }
+.app .sidebar > button, .app .sidebar > .new-folder-button,
+.app .trash-empty-button, .app .trash-actions button,
+.app .folder-delete-actions button { background: var(--notes-panel); border-color: var(--notes-border); }
+.app .sidebar > button:hover, .app .sidebar > .new-folder-button:hover,
+.app .note-actions-toggle:hover, .app .note-actions-delete:hover,
+.app .move-to-root:hover:not(:disabled), .app .move-to-folder-choice:hover:not(:disabled),
+.app .move-to-expand:hover:not(:disabled), .app .note-color-reset:hover {
+  background: var(--notes-raised);
+}
+.app .note-color-reset { background: var(--notes-raised); border-color: var(--notes-border); }
+.app .note-actions-divider { background: var(--notes-border); }
+
+/* Independent appearance settings: app surfaces, menus/selection, and divider lines. */
+.app {
+  --notes-base: var(--notes-app-color, #050505);
+  --notes-panel: var(--notes-menu-color, #242424);
+  --notes-selected: var(--notes-menu-color, #242424);
+  --notes-raised: #454545;
+  --notes-hover: #292929;
+  --notes-border: var(--notes-line-color, #292929);
+}
+.app .sidebar, .app .editor, .app .editor-header,
+.app .note-workspace, .app .markdown-editor, .app .markdown-preview,
+.app .all-notes-view, .app .trash-view, .app .empty-state {
+  background: var(--notes-base);
+}
+.app .note-actions-menu, .app .move-to-submenu, .app .note-color-submenu,
+.app .quick-switcher-dialog, .app .folder-delete-dialog,
+.app .all-notes-result, .app .trash-result, .app .trash-folder-contents,
+.app .folder-create-form, .app .folder-rename-form,
+.app .all-notes-count { background: var(--notes-panel); }
+.app .note-item.active, .app .folder-active, .app .quick-switcher-active,
+.app .sidebar .active, .app .trash-nav.active { background: var(--notes-selected); }
+.app .sidebar, .app .editor-header, .app .note-actions-menu,
+.app .move-to-submenu, .app .note-color-submenu,
+.app .quick-switcher-dialog, .app .folder-delete-dialog,
+.app .folder-create-form, .app .folder-rename-form,
+.app .all-notes-result, .app .trash-result,
+.app .sidebar > button, .app .sidebar > .new-folder-button,
+.app .note-item.active, .app .folder-active {
+  border-color: var(--notes-border);
+}
+.app .note-actions-divider { background: var(--notes-border); }
+.note-color-submenu { width: 250px; max-height: min(72vh, 510px); overflow-y: auto; }
+.note-color-setting { padding: 8px 2px 12px; border-top: 1px solid var(--notes-line-color, #292929); }
+.note-color-setting-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; font-size: 12px; }
+.note-color-setting-header input[type="color"] { width: 38px; height: 28px; padding: 0; background: transparent; border: 0; cursor: pointer; }
+.note-color-setting .note-color-presets { grid-template-columns: repeat(6, 1fr); gap: 5px; }
+.note-color-setting .note-color-swatch { height: 28px; border-radius: 5px; }
+
+/* Extend the Line Color setting to the editor outline, split divider,
+   and Edit / Split / Preview mode controls. */
+.app .note-workspace {
+  border-color: var(--notes-line-color, #292929);
+}
+.app .note-workspace.split .markdown-editor {
+  border-right-color: var(--notes-line-color, #292929);
+}
+.app .view-toolbar {
+  border-color: var(--notes-line-color, #292929);
+}
+.app .view-toolbar button.selected {
+  background: var(--notes-line-color, #292929);
+  color: #fff;
+}
+.app .view-toolbar button:hover:not(.selected) {
+  background: var(--notes-line-color, #292929);
+}
+.app .title-input:focus {
+  border-bottom-color: var(--notes-line-color, #292929);
+}
+
+/* Appearance submenu stays open while interacting with native color pickers and sliders.
+   Border thickness follows the Line Color setting without changing layout geometry. */
+.app .sidebar { border-right-width: var(--notes-line-thickness, 1px); }
+.app .editor-header { border-bottom-width: var(--notes-line-thickness, 1px); }
+.app .note-workspace { border-width: var(--notes-line-thickness, 1px); }
+.app .note-workspace.split .markdown-editor { border-right-width: var(--notes-line-thickness, 1px); }
+.app .view-toolbar { border-width: var(--notes-line-thickness, 1px); }
+.app .title-input:focus { border-bottom-width: var(--notes-line-thickness, 1px); }
+.app .note-actions-menu, .app .move-to-submenu, .app .note-color-submenu,
+.app .quick-switcher-dialog, .app .folder-delete-dialog,
+.app .folder-create-form, .app .folder-rename-form,
+.app .all-notes-result, .app .trash-result,
+.app .note-item.active, .app .folder-active { border-width: var(--notes-line-thickness, 1px); }
+.app .note-actions-divider { height: var(--notes-line-thickness, 1px); }
+.app .note-color-setting { border-top-width: var(--notes-line-thickness, 1px); }
+.note-line-thickness-setting { padding: 12px 2px; border-top: var(--notes-line-thickness, 1px) solid var(--notes-line-color, #292929); }
+.note-line-thickness-setting label { display: flex; justify-content: space-between; align-items: center; font-size: 12px; margin-bottom: 9px; }
+.note-line-thickness-setting strong { font-weight: 600; color: #ddd; }
+.note-line-thickness-setting input[type="range"] { width: 100%; accent-color: #bdbdbd; cursor: pointer; }
+
+/* Appearance controls: subtle outlined custom color fields. */
+.app .note-color-setting-header .note-custom-color-input {
+  box-sizing: border-box; width: 44px; height: 34px; padding: 4px;
+  border: 1px solid var(--notes-line-color, #777);
+  border-radius: 6px; background: var(--notes-app-color, #050505);
+  cursor: pointer; flex-shrink: 0;
+}
+.app .note-color-setting-header .note-custom-color-input:hover,
+.app .note-color-setting-header .note-custom-color-input:focus-visible {
+  border-color: #bcbcbc; outline: none;
+}
+.note-custom-color-input::-webkit-color-swatch-wrapper { padding: 0; }
+.note-custom-color-input::-webkit-color-swatch { border: 1px solid #777; border-radius: 3px; }
+.note-menu-item-label { display: inline-flex; align-items: center; gap: 9px; }
+.note-menu-outline-icon { width: 16px; height: 16px; flex: 0 0 16px; vertical-align: middle; }
+/* Bridge the 8px gap to the left-opening submenus so hover doesn't collapse. */
+.note-actions-color-wrap::before, .note-actions-move-wrap::before {
+  content: ''; position: absolute; left: -12px; top: 0; bottom: 0; width: 12px;
+  pointer-events: none;
+}
+.note-actions-color-wrap:has(.note-color-submenu)::before,
+.note-actions-move-wrap:has(.move-to-submenu)::before { pointer-events: auto; }
+
+/* Custom color picker: keep the bright outline, remove the dark backing and shadow. */
+.app .note-color-setting-header .note-custom-color-input {
+  background: transparent;
+  box-shadow: none;
+  border-color: #e5e5e5;
+}
+.app .note-color-submenu { box-shadow: none; }
+.app .note-custom-color-input::-webkit-color-swatch { box-shadow: none; }
+
+/* Minimal outlined folder icons in the left navigation. */
+.sidebar-folder-outline { display: inline-block; flex-shrink: 0; vertical-align: -3px; margin-right: 5px; color: currentColor; }
+
+/* Resizable sidebar and split editor (drag the vertical divider). */
+.app .sidebar {
+  width: var(--notes-sidebar-width, 250px);
+  min-width: var(--notes-sidebar-width, 250px);
+  flex: 0 0 var(--notes-sidebar-width, 250px);
+  border-right: 0;
+}
+.app .sidebar-resize-handle {
+  flex: 0 0 max(4px, var(--notes-line-thickness, 1px));
+  background: var(--notes-line-color, #292929);
+}
+.app .resize-handle {
+  position: relative;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+  z-index: 3;
+  transition: background-color .12s ease;
+}
+.app .resize-handle:hover,
+.app .resize-handle:focus-visible {
+  background: #888888;
+  outline: none;
+}
+.app .resize-handle::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -5px;
+  right: -5px;
+}
+.app .note-workspace.split .markdown-editor {
+  flex: 0 0 var(--notes-split-width, 50%);
+  width: var(--notes-split-width, 50%);
+  border-right: 0;
+}
+.app .note-workspace.split .markdown-preview { flex: 1 1 0; min-width: 0; }
+.app .split-resize-handle {
+  flex: 0 0 max(4px, var(--notes-line-thickness, 1px));
+  background: var(--notes-line-color, #292929);
+}
+
+/* The divider's visible stroke matches every other Line Color/Thickness border.
+   A transparent hit target makes the thin line easy to grab. */
+.app .sidebar-resize-handle,
+.app .split-resize-handle {
+  flex: 0 0 var(--notes-line-thickness, 1px);
+  width: var(--notes-line-thickness, 1px);
+  min-width: var(--notes-line-thickness, 1px);
+  background: var(--notes-line-color, #292929);
+}
+.app .resize-handle::after { left: -7px; right: -7px; }
+
+/* Independently resize the note's workspace in both Edit and Split modes. */
+.app .note-workspace.resizable-workspace {
+  position: relative;
+  width: var(--notes-editor-width, 100%);
+  max-width: 100%;
+  box-sizing: border-box;
+  align-self: flex-start;
+}
+.app .note-workspace.resizable-workspace.custom-editor-height {
+  flex: 0 1 auto;
+  height: var(--notes-editor-height);
+  max-height: 100%;
+}
+.app .editor-corner-resize {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 18px;
+  height: 18px;
+  z-index: 5;
+  cursor: nwse-resize;
+  touch-action: none;
+  user-select: none;
+  background: transparent;
+  border: none;
+  border-bottom: var(--notes-line-thickness, 1px) solid var(--notes-line-color, #292929);
+  border-right: var(--notes-line-thickness, 1px) solid var(--notes-line-color, #292929);
+  border-bottom-right-radius: 8px;
+}
+.app .editor-corner-resize::after {
+  content: "";
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 7px;
+  height: 7px;
+  border-right: 1px solid var(--notes-line-color, #777);
+  border-bottom: 1px solid var(--notes-line-color, #777);
+}
+.app .editor-corner-resize:hover::after,
+.app .editor-corner-resize:focus-visible::after { border-color: #ddd; }
+
+/* Invisible resize hit areas: all four edges and corners, no visible sliders or grips. */
+.app .note-workspace.resizable-workspace {
+  margin-left: var(--notes-editor-left, 0px);
+  margin-top: var(--notes-editor-top, 0px);
+  max-width: calc(100% - var(--notes-editor-left, 0px));
+}
+.app .editor-corner-resize { display: none; }
+.app .editor-resize-zone {
+  position: absolute;
+  z-index: 8;
+  background: transparent;
+  border: 0;
+  touch-action: none;
+  user-select: none;
+}
+.app .editor-resize-top, .app .editor-resize-bottom { left: 12px; right: 12px; height: 9px; cursor: ns-resize; }
+.app .editor-resize-top { top: -4px; }
+.app .editor-resize-bottom { bottom: -4px; }
+.app .editor-resize-left, .app .editor-resize-right { top: 12px; bottom: 12px; width: 9px; cursor: ew-resize; }
+.app .editor-resize-left { left: -4px; }
+.app .editor-resize-right { right: -4px; }
+.app .editor-resize-top-left, .app .editor-resize-top-right,
+.app .editor-resize-bottom-left, .app .editor-resize-bottom-right { width: 15px; height: 15px; }
+.app .editor-resize-top-left { top: -5px; left: -5px; cursor: nwse-resize; }
+.app .editor-resize-top-right { top: -5px; right: -5px; cursor: nesw-resize; }
+.app .editor-resize-bottom-left { bottom: -5px; left: -5px; cursor: nesw-resize; }
+.app .editor-resize-bottom-right { bottom: -5px; right: -5px; cursor: nwse-resize; }
+
+/* Resize dividers are functional but have no visible slider or hover highlight. */
+.app .resize-handle:hover, .app .resize-handle:focus-visible {
+  background: var(--notes-line-color, #292929);
+  outline: none;
+}
+.app .editor-resize-zone:hover, .app .editor-resize-zone:focus-visible {
+  background: transparent;
+  outline: none;
+}
+.app .bulk-select-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.app .bulk-select-toolbar button { background: var(--notes-ui-menu, #242424); color: #eee; border: 1px solid var(--notes-line-color, #444); border-radius: 6px; padding: 7px 10px; cursor: pointer; }
+.app .bulk-select-toolbar button:disabled { opacity: .45; cursor: default; }
+.app .bulk-select-toolbar .bulk-trash-button { color: #fff; }
+.app .all-notes-result.bulk-selected { background: var(--notes-ui-menu, #242424); }
+.app .bulk-checkbox { font-size: 19px; flex: 0 0 auto; color: #eee; }
+
+/* Selection happens directly in the sidebar, without navigating to All Notes. */
+.app .sidebar-bulk-toolbar { display: grid; gap: 7px; padding: 10px 9px; border-bottom: var(--notes-line-thickness, 1px) solid var(--notes-line-color, #292929); font-size: 12px; color: #dedede; }
+.app .sidebar-bulk-actions { display: flex; gap: 6px; }
+.app .sidebar-bulk-toolbar button { background: var(--notes-menu-color, #242424); color: #eee; border: 1px solid var(--notes-line-color, #444); border-radius: 5px; padding: 6px 8px; cursor: pointer; }
+.app .sidebar-bulk-toolbar button:disabled { opacity: .45; cursor: default; }
+.app .sidebar-bulk-checkbox { margin-right: 7px; font-size: 16px; flex: 0 0 auto; color: #eee; }
+.app .note-item.bulk-sidebar-selected { background: var(--notes-menu-color, #242424); }
+/* Scrollbars stay invisible at rest, fade into view when scrolling areas are hovered.
+   Resize dividers and invisible editor edge/corner hit zones are unaffected. */
+.app .sidebar, .app .note-list, .app .markdown-editor, .app .markdown-preview, .app .editor, .app .all-notes-results { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+.app .sidebar:hover, .app .note-list:hover, .app .markdown-editor:hover, .app .markdown-preview:hover, .app .editor:hover, .app .all-notes-results:hover { scrollbar-color: #555 transparent; }
+.app .sidebar::-webkit-scrollbar-thumb, .app .note-list::-webkit-scrollbar-thumb, .app .markdown-editor::-webkit-scrollbar-thumb, .app .markdown-preview::-webkit-scrollbar-thumb, .app .editor::-webkit-scrollbar-thumb, .app .all-notes-results::-webkit-scrollbar-thumb { background: transparent; transition: background-color .35s ease; }
+.app .sidebar:hover::-webkit-scrollbar-thumb, .app .note-list:hover::-webkit-scrollbar-thumb, .app .markdown-editor:hover::-webkit-scrollbar-thumb, .app .markdown-preview:hover::-webkit-scrollbar-thumb, .app .editor:hover::-webkit-scrollbar-thumb, .app .all-notes-results:hover::-webkit-scrollbar-thumb { background: #555; }
+
+/* Bulk-selection actions live in the note options menu, not the sidebar. */
+.app .note-menu-selection-controls { display: flex; flex-direction: column; gap: 2px; padding: 5px 0; }
+.app .note-menu-selection-count { padding: 7px 12px; font-size: 12px; color: #b8b8b8; }
+.app .note-menu-selection-controls button { display: block; width: 100%; text-align: left; padding: 9px 12px; background: transparent; border: 0; border-radius: 4px; color: #ededed; font: inherit; cursor: pointer; }
+.app .note-menu-selection-controls button:hover:not(:disabled) { background: var(--notes-menu-color, #242424); filter: brightness(1.25); }
+.app .note-menu-selection-controls button:disabled { opacity: .45; cursor: default; }
+.app .note-menu-selection-controls .note-menu-bulk-trash { color: #f1b0b0; }
+
+/* Sideways bulk-selection submenu, consistent with Move to / Change color. */
+.app .note-actions-select-wrap { position: relative; }
+.app .note-select-submenu {
+  position: absolute; right: calc(100% + 8px); top: -7px; z-index: 125;
+  width: 225px; padding: 8px; border: var(--notes-line-thickness, 1px) solid var(--notes-line-color, #292929);
+  border-radius: 10px; background: var(--notes-menu-color, #242424); color: #f3f3f3;
+}
+.app .note-select-submenu::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 100%; width: 10px;
+}
+.app .note-select-submenu-title { padding: 7px 10px 9px; font-size: 12px; color: #bcbcbc; }
+.app .note-select-submenu > button,
+.app .note-select-submenu .note-menu-selection-controls button {
+  display: block; width: 100%; text-align: left; padding: 9px 10px;
+  border: 0; border-radius: 5px; background: transparent; color: #f1f1f1;
+  font: inherit; cursor: pointer;
+}
+.app .note-select-submenu > button:hover,
+.app .note-select-submenu .note-menu-selection-controls button:hover:not(:disabled) {
+  background: #5b5b5b;
+}
+.app .note-select-submenu .note-menu-selection-controls .note-menu-bulk-trash { color: #f1b0b0; }
+
+/* Resize guides are invisible at rest and highlighted only while hovered/focused. */
+.app .resize-handle:hover,
+.app .resize-handle:focus-visible {
+  background: #aaaaaa;
+}
+.app .editor-resize-zone:hover,
+.app .editor-resize-zone:focus-visible {
+  background: #aaaaaa;
+  opacity: .8;
+}
+
+/* Keep the Edit / Split / Preview toolbar aligned with the resized editor. */
+.app .view-toolbar {
+  margin-left: var(--notes-editor-left, 0px);
+  margin-top: var(--notes-editor-top, 0px);
+  max-width: calc(100% - var(--notes-editor-left, 0px));
+  box-sizing: border-box;
+}
+.app .note-workspace.resizable-workspace {
+  margin-top: 0;
+}
+/* Sidebar folder selection uses the same checkbox styling as note selection. */
+.app .folder-item .sidebar-bulk-checkbox {
+  flex: 0 0 auto;
+  cursor: pointer;
+  margin-right: 5px;
+}
+
+/* Once the writing area has been manually resized, changing the sidebar width
+   must not move it. The title/header continue to follow the sidebar.
+   At the default editor dimensions the writing area follows the sidebar normally. */
+.app .note-workspace.resizable-workspace {
+  transform: translateX(var(--notes-editor-sidebar-shift, 0px));
+}
+/* The mode toolbar stays with the independently positioned writing area. */
+.app .view-toolbar {
+  transform: translateX(var(--notes-editor-sidebar-shift, 0px));
+}
+
+/* Keep BOTH editor edges stationary when the sidebar is resized after the
+   writing area has been customized. A 100%-wide editor otherwise changes
+   width as the flex-based main pane changes size. */
+.app.editor-freeze-auto-width .note-workspace.resizable-workspace {
+  width: calc(100% - var(--notes-editor-sidebar-shift, 0px));
+  max-width: none;
+}
+
+/* A customized editor is an independently sized surface. Flex shrink and
+   percentage max-width were still pulling its right edge inward when the
+   sidebar grew, even though its left edge was counter-translated. */
+.app.editor-customized .note-workspace.resizable-workspace {
+  flex-shrink: 0;
+  max-width: none;
+}
+/* Also override the later margin-based max-width rule above. */
+.app.editor-customized .view-toolbar {
+  flex-shrink: 0;
+}
+
+/* PDF export: one off-screen document, rendered by html2pdf.js. */
+.notes-pdf-print {
+  position: fixed;
+  left: -12000px;
+  top: 0;
+  display: block;
+  width: 680px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  background: #fff;
+  color: #161616;
+  font: 11pt/1.55 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  z-index: -1;
+  pointer-events: none;
+  overflow-wrap: anywhere;
+}
+.notes-pdf-print .notes-pdf-title {
+  font-size: 23pt;
+  line-height: 1.2;
+  margin: 0 0 16pt;
+}
+.notes-pdf-print .notes-pdf-content h1,
+.notes-pdf-print .notes-pdf-content h2,
+.notes-pdf-print .notes-pdf-content h3,
+.notes-pdf-print .notes-pdf-content h4 {
+  break-after: avoid;
+  page-break-after: avoid;
+}
+.notes-pdf-print .notes-pdf-content pre {
+  white-space: pre-wrap;
+  background: #f5f5f5;
+  padding: 10pt;
+  border: 1px solid #ddd;
+}
+.notes-pdf-print .notes-pdf-content code {
+  font-family: Menlo, Monaco, Consolas, monospace;
+  font-size: .87em;
+}
+.notes-pdf-print .notes-pdf-content table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.notes-pdf-print .notes-pdf-content th,
+.notes-pdf-print .notes-pdf-content td {
+  border: 1px solid #aaa;
+  padding: 5pt 7pt;
+  text-align: left;
+}
+.notes-pdf-print .notes-pdf-content blockquote {
+  border-left: 3px solid #aaa;
+  padding-left: 12pt;
+  margin-left: 0;
+  color: #444;
+}
+.notes-pdf-print .notes-pdf-content img,
+.notes-pdf-print .notes-pdf-content svg {
+  max-width: 100%;
+  height: auto;
+}
+.notes-pdf-print .notes-pdf-content a {
+  color: #174e9c;
+  text-decoration: underline;
+}
+.notes-pdf-print .notes-pdf-content .katex-display {
+  overflow: visible;
+}
