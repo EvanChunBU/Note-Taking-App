@@ -24,14 +24,17 @@ import "katex/dist/katex.min.css";
 import "./App.css";
 
 
-// Load the browser-ready MathJax bundle only when PDF export needs math.
-// Copy node_modules/mathjax-full/es5/tex-svg.js to public/mathjax-tex-svg.js.
 type Note = {
   id: string;
   title: string;
   content: string;
   folder: string;
 };
+
+// Shared search text for the quick switcher and All Notes view.
+function searchableNoteText(note: Note): string {
+  return `${note.title} ${note.folder} ${note.content}`.toLocaleLowerCase();
+}
 
 type Folder = {
   path: string;
@@ -1385,11 +1388,17 @@ function App() {
 
   useEffect(() => {
     if (!noteActionsOpen) return;
+    function closeActionMenus() {
+      setNoteActionsOpen(false);
+      setMoveToOpen(false);
+      setColorMenuOpen(false);
+      setSelectMenuOpen(false);
+    }
     function dismiss(event: MouseEvent) {
-      if (!noteActionsRef.current?.contains(event.target as Node)) { setNoteActionsOpen(false); setMoveToOpen(false); setColorMenuOpen(false); setSelectMenuOpen(false); }
+      if (!noteActionsRef.current?.contains(event.target as Node)) closeActionMenus();
     }
     function dismissOnEscape(event: KeyboardEvent) {
-      if (event.key === "Escape") { setNoteActionsOpen(false); setMoveToOpen(false); setColorMenuOpen(false); setSelectMenuOpen(false); }
+      if (event.key === "Escape") closeActionMenus();
     }
     document.addEventListener("mousedown", dismiss);
     document.addEventListener("keydown", dismissOnEscape);
@@ -2136,7 +2145,7 @@ function App() {
   const quickTerms = quickQuery.trim().toLocaleLowerCase().split(/\\s+/).filter(Boolean);
   const quickResults = notes
     .filter((note) => {
-      const searchable = `${note.title} ${note.folder} ${note.content}`.toLocaleLowerCase();
+      const searchable = searchableNoteText(note);
       return quickTerms.every((term) => searchable.includes(term));
     })
     .sort((a, b) => {
@@ -2220,9 +2229,7 @@ function App() {
   const visibleNotes = notes
     .filter((note) =>
       !searchQuery ||
-      `${note.title} ${note.folder} ${note.content}`
-        .toLocaleLowerCase()
-        .includes(searchQuery)
+      searchableNoteText(note).includes(searchQuery)
     )
     .sort((a, b) =>
       allNotesSort === "folder"
