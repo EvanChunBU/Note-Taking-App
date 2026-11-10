@@ -230,6 +230,7 @@ function App() {
   const [trashedFolders, setTrashedFolders] = useState<TrashedFolder[]>([]);
   const [expandedTrashFolders, setExpandedTrashFolders] = useState<Set<string>>(new Set());
   const [trashPreview, setTrashPreview] = useState<{ type: "note" | "folder"; id: string } | null>(null);
+  const [trashPreviewVisible, setTrashPreviewVisible] = useState(true);
   const [expanded, setExpanded] = useState<Set<string>>(
     new Set()
   );
@@ -2572,14 +2573,17 @@ function App() {
           <section className="all-notes-view">
             <div className="all-notes-heading">
               <div><h1>Trash</h1><p>Restore deleted notes or remove them permanently.</p></div>
-              <button className="trash-empty-button" disabled={moving || (trashedNotes.length === 0 && trashedFolders.length === 0)} onClick={() => setTrashPendingDeletion({ type: "all", label: "everything in Trash" })}>Empty Trash</button>
+              <div className="trash-heading-controls">
+                <button type="button" className={`trash-preview-toggle ${trashPreviewVisible ? "selected" : ""}`} aria-pressed={trashPreviewVisible} onClick={() => setTrashPreviewVisible((visible) => !visible)}>{trashPreviewVisible ? "Hide Preview" : "Show Preview"}</button>
+                <button className="trash-empty-button" disabled={moving || (trashedNotes.length === 0 && trashedFolders.length === 0)} onClick={() => setTrashPendingDeletion({ type: "all", label: "everything in Trash" })}>Empty Trash</button>
+              </div>
             </div>
-            <div className="trash-browser">
+            <div className={`trash-browser ${trashPreviewVisible ? "" : "trash-browser-full"}`}>
             <div className="all-notes-results trash-browser-list">
               {[...trashedFolders].sort((a, b) => b.deletedAt.localeCompare(a.deletedAt)).map((folder) => (
                 <div className={`trash-result trash-folder-result ${trashPreview?.type === "folder" && trashPreview.id === folder.id ? "trash-preview-selected" : ""}`} key={folder.id}>
                   <div className="trash-result-details">
-                    <button type="button" className="trash-preview-trigger" onClick={() => setTrashPreview({ type: "folder", id: folder.id })} aria-label={`Preview folder ${folder.path}`}><strong><svg className="sidebar-folder-outline" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg> {folder.path.split("/").pop()}</strong></button>
+                    <button type="button" className="trash-preview-trigger" onClick={() => { setTrashPreview({ type: "folder", id: folder.id }); setTrashPreviewVisible(true); }} aria-label={`Preview folder ${folder.path}`}><strong><svg className="sidebar-folder-outline" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg> {folder.path.split("/").pop()}</strong></button>
                     <span>Original location: {folder.path}</span>
                     <span>{folder.noteTitles.length} notes · {folder.nestedFolders.length} subfolders · Deleted: {new Date(folder.deletedAt).toLocaleString()}</span>
                     <button className="trash-folder-toggle" type="button" onClick={() => setExpandedTrashFolders((previous) => {
@@ -2604,7 +2608,7 @@ function App() {
               {[...trashedNotes].sort((a, b) => b.deletedAt.localeCompare(a.deletedAt)).map((note) => (
                 <div className={`trash-result ${trashPreview?.type === "note" && trashPreview.id === note.id ? "trash-preview-selected" : ""}`} key={note.id}>
                   <div className="trash-result-details">
-                    <button type="button" className="trash-preview-trigger" onClick={() => setTrashPreview({ type: "note", id: note.id })} aria-label={`Preview ${note.title || "Untitled Note"}`}><strong>{note.title || "Untitled Note"}</strong></button>
+                    <button type="button" className="trash-preview-trigger" onClick={() => { setTrashPreview({ type: "note", id: note.id }); setTrashPreviewVisible(true); }} aria-label={`Preview ${note.title || "Untitled Note"}`}><strong>{note.title || "Untitled Note"}</strong></button>
                     <span>Original folder: {note.folder || "All Notes"}</span>
                     <span>Deleted: {new Date(note.deletedAt).toLocaleString()}</span>
                   </div>
@@ -2616,7 +2620,7 @@ function App() {
               ))}
               {trashedNotes.length === 0 && trashedFolders.length === 0 && <p className="all-notes-empty">Trash is empty.</p>}
             </div>
-            <aside className="trash-preview-pane" aria-label="Trash preview">
+            {trashPreviewVisible && <aside className="trash-preview-pane" aria-label="Trash preview">
               {trashPreview?.type === "note" && trashedNotes.some((note) => note.id === trashPreview.id) ? (() => {
                 const note = trashedNotes.find((item) => item.id === trashPreview.id)!;
                 return <>
@@ -2636,7 +2640,7 @@ function App() {
                   <div className="trash-preview-actions"><button disabled={moving} onClick={() => { setTrashPreview(null); restoreFolder(folder); }}>Restore Folder</button><button className="trash-delete-button" disabled={moving} onClick={() => setTrashPendingDeletion({ type: "folder", id: folder.id, label: folder.path })}>Delete Permanently</button></div>
                 </>;
               })() : <div className="trash-preview-placeholder"><h2>Preview deleted items</h2><p>Click a note or folder name to inspect it before restoring or permanently deleting it.</p></div>}
-            </aside>
+            </aside>}
             </div>
           </section>
         ) : mainView === "all" ? (

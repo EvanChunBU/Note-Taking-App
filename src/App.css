@@ -1552,3 +1552,28 @@ html, body, #root, .app, .editor { background: #080808; }
 .trash-preview-selected { outline: 1px solid rgba(128,128,128,.55); outline-offset: -1px; }
 .trash-preview-placeholder { margin: auto; text-align: center; opacity: .6; max-width: 300px; }
 @media (max-width: 800px) { .trash-browser { grid-template-columns: 1fr; overflow-y: auto; } .trash-browser-list { max-height: 45vh; } .trash-preview-pane { min-height: 260px; } }
+
+/* Trash browser: add to the end of src/App.css */
+.trash-browser { display: grid; grid-template-columns: minmax(260px, 0.9fr) minmax(320px, 1.1fr); gap: 16px; min-height: 0; flex: 1; overflow: hidden; }
+.trash-browser-list { min-width: 0; overflow-y: auto; }
+.trash-preview-pane { min-width: 0; overflow-y: auto; border: 1px solid var(--line-color, #444); border-radius: 10px; padding: 22px; display: flex; flex-direction: column; gap: 12px; }
+.trash-preview-heading { display: flex; justify-content: space-between; align-items: center; font-size: 11px; letter-spacing: .09em; opacity: .65; }
+.trash-preview-heading button { font-size: 24px; background: transparent; color: inherit; border: 0; cursor: pointer; }
+.trash-preview-pane h2 { margin: 0; overflow-wrap: anywhere; }
+.trash-preview-meta { font-size: 12px; opacity: .65; margin: 0; }
+.trash-preview-markdown { flex: 1; overflow-wrap: anywhere; user-select: text; }
+.trash-preview-folder-items { flex: 1; overflow-y: auto; }
+.trash-preview-folder-items > div { padding: 7px 0; border-bottom: 1px solid rgba(128,128,128,.18); }
+.trash-preview-actions { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 14px; border-top: 1px solid rgba(128,128,128,.2); }
+.trash-preview-trigger { display: block; padding: 0; border: 0; background: none; color: inherit; text-align: left; cursor: pointer; font: inherit; }
+.trash-preview-trigger:hover { text-decoration: underline; }
+.trash-preview-selected { outline: 1px solid rgba(128,128,128,.55); outline-offset: -1px; }
+.trash-preview-placeholder { margin: auto; text-align: center; opacity: .6; max-width: 300px; }
+@media (max-width: 800px) { .trash-browser { grid-template-columns: 1fr; overflow-y: auto; } .trash-browser-list { max-height: 45vh; } .trash-preview-pane { min-height: 260px; } }
+
+/* Trash preview visibility toggle */
+.trash-heading-controls { display: flex; align-items: center; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+.trash-preview-toggle { border: 1px solid rgba(150,150,150,.4); background: transparent; color: inherit; border-radius: 7px; padding: 8px 12px; cursor: pointer; white-space: nowrap; }
+.trash-preview-toggle:hover { background: rgba(150,150,150,.12); }
+.trash-preview-toggle.selected { background: rgba(150,150,150,.17); }
+.trash-browser.trash-browser-full { grid-template-columns: minmax(0, 1fr); }
