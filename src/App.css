@@ -1897,3 +1897,11 @@ html, body, #root, .app, .editor { background: #080808; }
   background: transparent !important;
   border-color: transparent !important;
 }
+
+/* Selected editor view tabs: no underline in any interaction state. */
+.app .view-toolbar button,
+.app .view-toolbar button.selected,
+.app .view-toolbar button:hover,
+.app .view-toolbar button:focus-visible {
+  text-decoration: none !important;
+}
