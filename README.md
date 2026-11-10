@@ -129,11 +129,11 @@ This project is under active development. The setup instructions focus on **macO
 
 ## License
 
-Note-Taking-App is free for personal, educational, and noncommercial use.
+Note-Taking-App is free for personal, educational, and other noncommercial use.
 
-You may download, use, study, and modify the application for noncommercial purposes.
+You are welcome to download, modify, and redistribute the application or modified versions **for free**, provided you retain the original copyright notice and license.
 
-**Commercial use, resale, and redistribution are prohibited without prior written permission.**
+**Commercial use, resale, and commercial redistribution are prohibited without prior written permission.**
 
 Copyright © 2026 EvanChunBU. All rights reserved.
 
