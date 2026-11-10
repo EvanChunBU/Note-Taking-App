@@ -2581,7 +2581,11 @@ function App() {
             <div className={`trash-browser ${trashPreviewVisible ? "" : "trash-browser-full"}`}>
             <div className="all-notes-results trash-browser-list">
               {[...trashedFolders].sort((a, b) => b.deletedAt.localeCompare(a.deletedAt)).map((folder) => (
-                <div className={`trash-result trash-folder-result ${trashPreview?.type === "folder" && trashPreview.id === folder.id ? "trash-preview-selected" : ""}`} key={folder.id}>
+                <div className={`trash-result trash-folder-result ${trashPreview?.type === "folder" && trashPreview.id === folder.id ? "trash-preview-selected" : ""}`} key={folder.id} onClick={(event) => {
+                  if ((event.target as HTMLElement).closest("button")) return;
+                  setTrashPreview({ type: "folder", id: folder.id });
+                  setTrashPreviewVisible(true);
+                }}>
                   <div className="trash-result-details">
                     <button type="button" className="trash-preview-trigger" onClick={() => { setTrashPreview({ type: "folder", id: folder.id }); setTrashPreviewVisible(true); }} aria-label={`Preview folder ${folder.path}`}><strong><svg className="sidebar-folder-outline" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg> {folder.path.split("/").pop()}</strong></button>
                     <span>Original location: {folder.path}</span>
@@ -2606,7 +2610,11 @@ function App() {
                 </div>
               ))}
               {[...trashedNotes].sort((a, b) => b.deletedAt.localeCompare(a.deletedAt)).map((note) => (
-                <div className={`trash-result ${trashPreview?.type === "note" && trashPreview.id === note.id ? "trash-preview-selected" : ""}`} key={note.id}>
+                <div className={`trash-result ${trashPreview?.type === "note" && trashPreview.id === note.id ? "trash-preview-selected" : ""}`} key={note.id} onClick={(event) => {
+                  if ((event.target as HTMLElement).closest("button")) return;
+                  setTrashPreview({ type: "note", id: note.id });
+                  setTrashPreviewVisible(true);
+                }}>
                   <div className="trash-result-details">
                     <button type="button" className="trash-preview-trigger" onClick={() => { setTrashPreview({ type: "note", id: note.id }); setTrashPreviewVisible(true); }} aria-label={`Preview ${note.title || "Untitled Note"}`}><strong>{note.title || "Untitled Note"}</strong></button>
                     <span>Original folder: {note.folder || "All Notes"}</span>
