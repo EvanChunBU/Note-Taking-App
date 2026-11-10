@@ -144,6 +144,43 @@ export default function FloatingPhotos({ noteId, storageRoot, editorTarget, prev
     }
   }
 
+  // Import images supplied by the operating-system clipboard. Browser/WebKit
+  // exposes screenshots and copied image files as image File objects.
+  async function importClipboardImages(files: File[]) {
+    for (const file of files) {
+      if (!file.type.startsWith("image/")) continue;
+      if (file.size > 3 * 1024 * 1024) {
+        setError("Each image must be smaller than 3 MB.");
+        continue;
+      }
+      if (photosRef.current.length >= 8) {
+        setError("Maximum 8 images per note.");
+        break;
+      }
+      try {
+        const src = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result));
+          reader.onerror = () => reject(reader.error);
+          reader.readAsDataURL(file);
+        });
+        const size = await imageSize(src);
+        if (!size.width || !size.height) throw new Error("Invalid image size");
+        const photo: Photo = {
+          id: crypto.randomUUID(), src,
+          x: 50 + photosRef.current.length * 20,
+          y: 70 + photosRef.current.length * 20,
+          width: 240, height: 240 * size.height / size.width,
+        };
+        const next = [...photosRef.current, photo];
+        update(next); save(next); setSelected(photo.id);
+        imageClipboardArmed.current = true;
+      } catch (e) {
+        setError(`Image paste failed: ${String(e)}`);
+      }
+    }
+  }
+
   function startDrag(
     event: ReactPointerEvent<HTMLDivElement>,
     photo: Photo,
@@ -402,17 +439,43 @@ export default function FloatingPhotos({ noteId, storageRoot, editorTarget, prev
       }
       else if (command && key === "c" && selected) { event.preventDefault(); copySelected(); }
       else if (command && key === "x" && selected) { event.preventDefault(); cutSelected(); }
-      else if (command && key === "v" && photoClipboard && (!editing || imageActive)) {
-        event.preventDefault(); pastePhoto();
-      }
       else if (command && key === "d" && selected) { event.preventDefault(); duplicateSelected(); }
       else if (!command && selected && (key === "delete" || key === "backspace")) {
         event.preventDefault(); deleteSelected();
       }
     }
     // Capture shortcuts before the editor or app-level handlers consume Cmd+Z.
+    function onPaste(event: ClipboardEvent) {
+      if (!ready || cropId || event.defaultPrevented) return;
+      const clipboard = event.clipboardData;
+      if (!clipboard) return;
+      const imageFiles = Array.from(clipboard.items)
+        .filter(item => item.kind === "file" && item.type.startsWith("image/"))
+        .map(item => item.getAsFile())
+        .filter((file): file is File => file !== null);
+      // Some clipboard providers expose files without corresponding items.
+      if (!imageFiles.length) imageFiles.push(...Array.from(clipboard.files).filter(file => file.type.startsWith("image/")));
+      if (imageFiles.length) {
+        event.preventDefault();
+        event.stopPropagation();
+        void importClipboardImages(imageFiles);
+        return;
+      }
+      const target = event.target;
+      const editing = target instanceof HTMLElement &&
+        (target.isContentEditable || !!target.closest('input, textarea, [contenteditable="true"], [role="textbox"]'));
+      if (photoClipboard && (!editing || selected || imageClipboardArmed.current)) {
+        event.preventDefault();
+        event.stopPropagation();
+        pastePhoto();
+      }
+    }
     document.addEventListener("keydown", onKeyDown, true);
-    return () => document.removeEventListener("keydown", onKeyDown, true);
+    document.addEventListener("paste", onPaste, true);
+    return () => {
+      document.removeEventListener("keydown", onKeyDown, true);
+      document.removeEventListener("paste", onPaste, true);
+    };
   }, [ready, selected, cropId]);
 
   function applyCrop(crop: Crop) {
