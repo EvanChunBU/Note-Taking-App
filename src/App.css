@@ -1702,3 +1702,161 @@ html, body, #root, .app, .editor { background: #080808; }
   padding: 8px 12px;
   box-sizing: border-box;
 }
+
+
+/* Light theme contrast corrections: scoped to light mode only. */
+.app.notes-light-theme {
+  --notes-light-ink: var(--notes-text-color, #111111);
+  --notes-light-muted: #343434;
+  --notes-hover: #e6e6e6;
+  --notes-raised: #e3e3e3;
+}
+.app.notes-light-theme .sidebar,
+.app.notes-light-theme .editor,
+.app.notes-light-theme .graph-view,
+.app.notes-light-theme .all-notes-view,
+.app.notes-light-theme .trash-view,
+.app.notes-light-theme .empty-state,
+.app.notes-light-theme .trash-preview-pane,
+.app.notes-light-theme .markdown-preview,
+.app.notes-light-theme .markdown-editor { color: var(--notes-light-ink); }
+.app.notes-light-theme .sidebar button,
+.app.notes-light-theme .sidebar h2,
+.app.notes-light-theme .sidebar .note-title,
+.app.notes-light-theme .sidebar .note-id,
+.app.notes-light-theme .sidebar .folder-toggle,
+.app.notes-light-theme .sidebar .trash-count,
+.app.notes-light-theme .all-notes-result,
+.app.notes-light-theme .all-notes-result-icon,
+.app.notes-light-theme .all-notes-result-details,
+.app.notes-light-theme .all-notes-result-folder,
+.app.notes-light-theme .all-notes-result-excerpt,
+.app.notes-light-theme .all-notes-heading p,
+.app.notes-light-theme .trash-result-details,
+.app.notes-light-theme .trash-preview-meta,
+.app.notes-light-theme .trash-preview-placeholder,
+.app.notes-light-theme .status-bar,
+.app.notes-light-theme .folder-breadcrumb,
+.app.notes-light-theme .breadcrumb-separator,
+.app.notes-light-theme .note-actions-toggle-state,
+.app.notes-light-theme .note-color-setting,
+.app.notes-light-theme .note-color-title,
+.app.notes-light-theme .note-color-submenu,
+.app.notes-light-theme .note-color-reset,
+.app.notes-light-theme .note-color-swatch,
+.app.notes-light-theme .quick-switcher-dialog,
+.app.notes-light-theme .quick-switcher-result,
+.app.notes-light-theme .quick-switcher-result-folder,
+.app.notes-light-theme .quick-switcher-footer,
+.app.notes-light-theme .move-to-submenu,
+.app.notes-light-theme .move-to-root,
+.app.notes-light-theme .move-to-folder-choice,
+.app.notes-light-theme .move-to-submenu-title,
+.app.notes-light-theme .note-select-submenu,
+.app.notes-light-theme .note-select-submenu-title,
+.app.notes-light-theme .folder-delete-dialog,
+.app.notes-light-theme .folder-delete-actions button,
+.app.notes-light-theme .view-toolbar button,
+.app.notes-light-theme .trash-empty-button,
+.app.notes-light-theme .trash-actions button,
+.app.notes-light-theme .trash-preview-toggle,
+.app.notes-light-theme .markdown-preview a,
+.app.notes-light-theme .markdown-preview blockquote,
+.app.notes-light-theme .markdown-preview code,
+.app.notes-light-theme .markdown-preview pre code,
+.app.notes-light-theme .markdown-preview th,
+.app.notes-light-theme .markdown-preview .katex { color: var(--notes-light-ink) !important; }
+.app.notes-light-theme .markdown-preview blockquote,
+.app.notes-light-theme .markdown-preview pre,
+.app.notes-light-theme .markdown-preview code,
+.app.notes-light-theme .markdown-preview th,
+.app.notes-light-theme .markdown-preview tr:nth-child(even) { background: var(--notes-menu-color, #f0f0f0); }
+.app.notes-light-theme .folder-create-input,
+.app.notes-light-theme .folder-rename-form input,
+.app.notes-light-theme .all-notes-controls input,
+.app.notes-light-theme .all-notes-controls select,
+.app.notes-light-theme .quick-switcher-search input { background: #fff; color: var(--notes-light-ink); }
+.app.notes-light-theme input::placeholder,
+.app.notes-light-theme textarea::placeholder { color: #555 !important; }
+.app.notes-light-theme .note-color-swatch { color: #fff !important; }
+.app.notes-light-theme .note-theme-preset-swatch { color: inherit; }
+.app.notes-light-theme .graph-view { color: var(--notes-light-ink); }
+.app.notes-light-theme .graph-header p,
+.app.notes-light-theme .graph-footer,
+.app.notes-light-theme .graph-controls label { color: #222; opacity: 1; }
+.app.notes-light-theme .graph-actions button,
+.app.notes-light-theme .graph-controls > input { color: #111; background: #fff; border-color: #555; }
+.app.notes-light-theme .graph-actions button.active { color: #111; background: #d9e5ff; border-color: #315da5; }
+.app.notes-light-theme .graph-canvas { background: #fff; border-color: var(--notes-line-color, #000); }
+.app.notes-light-theme .graph-node text { fill: #111; stroke: #fff; stroke-width: 3px; }
+.app.notes-light-theme .graph-node circle { stroke: #333; stroke-width: 1.3px; }
+.app.notes-light-theme .graph-node.selected circle { stroke: #000; stroke-width: 3px; }
+.app.notes-light-theme .graph-edge-wiki { stroke: #284caa; stroke-opacity: .9; }
+.app.notes-light-theme .graph-edge-folder { stroke: #505050; stroke-opacity: .75; }
+.app.notes-light-theme .graph-edge-content { stroke: #16745c; stroke-opacity: .8; }
+.app.notes-light-theme .graph-legend-wiki { border-color: #284caa !important; }
+.app.notes-light-theme .graph-legend-folder { border-color: #505050 !important; }
+.app.notes-light-theme .graph-legend-content { border-color: #16745c !important; }
+.app.notes-light-theme .graph-empty { color: #333; }
+
+/* Keep the knowledge graph's original dark-mode palette in Light Mode.
+   Only the graph visualization changes; surrounding app controls remain light. */
+.app.notes-light-theme .graph-canvas {
+  background: radial-gradient(circle at center, #28304955, transparent 75%), #10121b;
+  border-color: #8884;
+}
+.app.notes-light-theme .graph-node text {
+  fill: #e9edff;
+  stroke: #10121b;
+  stroke-width: 3px;
+}
+.app.notes-light-theme .graph-node circle {
+  stroke: #ffffff99;
+  stroke-width: .9px;
+}
+.app.notes-light-theme .graph-node.selected circle {
+  stroke: #fff;
+  stroke-width: 3px;
+}
+.app.notes-light-theme .graph-edge-wiki { stroke: #a4b5ff; stroke-opacity: .85; }
+.app.notes-light-theme .graph-edge-folder { stroke: #9aabbb; stroke-opacity: .36; }
+.app.notes-light-theme .graph-edge-content { stroke: #79d5bb; stroke-opacity: .4; }
+.app.notes-light-theme .graph-legend-wiki { border-color: #a4b5ff !important; }
+.app.notes-light-theme .graph-legend-folder { border-color: #9aabbb !important; }
+.app.notes-light-theme .graph-legend-content { border-color: #79d5bb !important; }
+.app.notes-light-theme .graph-empty { color: #bbc3d8; }
+
+
+/* Light mode: keep the options dots dark, including on hover/open. */
+.app.notes-light-theme .note-actions-trigger,
+.app.notes-light-theme .note-actions-trigger:hover,
+.app.notes-light-theme .note-actions-trigger:focus-visible,
+.app.notes-light-theme .note-actions-trigger[aria-expanded="true"] {
+  color: #111111 !important;
+  background: transparent !important;
+  border-color: transparent !important;
+}
+
+/* Light mode: Edit / Split / Preview hover must not turn black. */
+.app.notes-light-theme .view-toolbar button:not(.selected) {
+  color: #111111;
+}
+.app.notes-light-theme .view-toolbar button:hover:not(.selected) {
+  background: #e5e5e5 !important;
+  color: #111111 !important;
+}
+.app.notes-light-theme .view-toolbar button.selected,
+.app.notes-light-theme .view-toolbar button.selected:hover {
+  background: #000000;
+  color: #ffffff;
+}
+
+/* Light theme: active Edit / Split / Preview stays light, not black. */
+.app.notes-light-theme .view-toolbar button.selected,
+.app.notes-light-theme .view-toolbar button.selected:hover,
+.app.notes-light-theme .view-toolbar button.selected:focus,
+.app.notes-light-theme .view-toolbar button.selected:active {
+  background: #d9d9d9 !important;
+  color: #111111 !important;
+  border-color: #777777 !important;
+}

@@ -391,7 +391,7 @@ function App() {
   });
   const appearancePresets = [
     { name: "Dark mode", colors: { app: "#050505", menu: "#242424", line: "#292929", text: "#f5f5f5" } },
-    { name: "Light mode", colors: { app: "#ffffff", menu: "#f0f0f0", line: "#d1d5db", text: "#202124" } },
+    { name: "Light mode", colors: { app: "#ffffff", menu: "#f0f0f0", line: "#000000", text: "#111111" } },
   ] as const;
   function applyAppearancePreset(colors: Record<ColorSetting, string>) {
     const next = { ...colors };
