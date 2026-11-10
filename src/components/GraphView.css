@@ -15,3 +15,9 @@
 .graph-settings{display:flex;flex-direction:column;gap:10px;min-width:0}
 .graph-settings>.graph-actions{justify-content:flex-end;flex-wrap:wrap}
 .graph-settings>.graph-physics-panel{width:100%;box-sizing:border-box}
+
+/* Keep relationship filters and graph action buttons on the same toolbar row. */
+.graph-toolbar-row{display:flex;align-items:center;justify-content:space-between;gap:14px;min-width:0;flex-wrap:wrap}
+.graph-toolbar-row>.graph-controls{flex:1 1 auto;min-width:0}
+.graph-toolbar-row>.graph-actions{flex:0 0 auto;margin-left:auto;justify-content:flex-end;flex-wrap:wrap}
+@media(max-width:1100px){.graph-toolbar-row>.graph-controls{flex-basis:100%}.graph-toolbar-row>.graph-actions{margin-left:auto}}
