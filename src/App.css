@@ -1577,3 +1577,18 @@ html, body, #root, .app, .editor { background: #080808; }
 .trash-preview-toggle:hover { background: rgba(150,150,150,.12); }
 .trash-preview-toggle.selected { background: rgba(150,150,150,.17); }
 .trash-browser.trash-browser-full { grid-template-columns: minmax(0, 1fr); }
+
+/* Customizable primary text color. Keep secondary metadata and destructive controls distinct. */
+.app { color: var(--notes-text-color, #f5f5f5); }
+.app .sidebar-heading-row h2, .app .note-title, .app .folder-name,
+.app .root-folder, .app .trash-nav, .app .all-notes-heading h1,
+.app .all-notes-result-title, .app .trash-result-details strong,
+.app .trash-preview-trigger strong, .app .trash-preview-pane h2,
+.app .markdown-preview, .app .markdown-preview :is(h1,h2,h3,h4,h5,h6,p,li,blockquote,td,th,strong,em),
+.app .markdown-editor, .app .title-input, .app .note-color-title {
+  color: var(--notes-text-color, #f5f5f5) !important;
+}
+/* Match the existing Empty Trash button exactly, including hover styling. */
+.app .trash-preview-toggle { padding: 9px 12px; border: 1px solid var(--notes-border, #373737); border-radius: 7px; background: var(--notes-panel, #2b2b2b); color: #f1f1f1; font-size: 12px; font-weight: normal; }
+.app .trash-preview-toggle:hover:not(:disabled) { background: #3d3d3d; }
+.app .trash-preview-toggle.selected { background: var(--notes-panel, #2b2b2b); }

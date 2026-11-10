@@ -373,13 +373,13 @@ function App() {
   const [moveToOpen, setMoveToOpen] = useState(false);
   const [selectMenuOpen, setSelectMenuOpen] = useState(false);
   const [colorMenuOpen, setColorMenuOpen] = useState(false);
-  type ColorSetting = "app" | "menu" | "line";
+  type ColorSetting = "app" | "menu" | "line" | "text";
   const [uiColors, setUiColors] = useState<Record<ColorSetting, string>>(() => {
-    const defaults = { app: "#050505", menu: "#242424", line: "#292929" };
+    const defaults = { app: "#050505", menu: "#242424", line: "#292929", text: "#f5f5f5" };
     try {
       const saved = JSON.parse(window.localStorage.getItem("notes-ui-colors") || "null");
       if (saved && typeof saved === "object") {
-        for (const key of ["app", "menu", "line"] as const) {
+        for (const key of ["app", "menu", "line", "text"] as const) {
           if (typeof saved[key] === "string" && /^#[0-9a-fA-F]{6}$/.test(saved[key])) defaults[key] = saved[key];
         }
       } else {
@@ -2459,7 +2459,7 @@ function App() {
   return (
     <>
 
-    <div className={`app ${editorIsCustomized ? "editor-customized" : ""} ${editorIsCustomized && editorSize.width === null ? "editor-freeze-auto-width" : ""}`} style={{ "--notes-editor-left": `${editorSize.left}px`, "--notes-editor-sidebar-shift": editorIsCustomized ? `${editorAnchorSidebarWidth - sidebarWidth}px` : "0px", "--notes-editor-top": `${editorSize.top}px`, "--notes-editor-width": editorSize.width === null ? "100%" : `${editorSize.width}px`, "--notes-editor-height": editorSize.height === null ? "auto" : `${editorSize.height}px`, "--notes-sidebar-width": `${sidebarWidth}px`, "--notes-split-width": `${splitWidth}%`, "--notes-app-color": uiColors.app, "--notes-menu-color": uiColors.menu, "--notes-line-color": uiColors.line, "--notes-line-thickness": `${lineThickness}px` } as React.CSSProperties}>
+    <div className={`app ${editorIsCustomized ? "editor-customized" : ""} ${editorIsCustomized && editorSize.width === null ? "editor-freeze-auto-width" : ""}`} style={{ "--notes-editor-left": `${editorSize.left}px`, "--notes-editor-sidebar-shift": editorIsCustomized ? `${editorAnchorSidebarWidth - sidebarWidth}px` : "0px", "--notes-editor-top": `${editorSize.top}px`, "--notes-editor-width": editorSize.width === null ? "100%" : `${editorSize.width}px`, "--notes-editor-height": editorSize.height === null ? "auto" : `${editorSize.height}px`, "--notes-sidebar-width": `${sidebarWidth}px`, "--notes-split-width": `${splitWidth}%`, "--notes-app-color": uiColors.app, "--notes-menu-color": uiColors.menu, "--notes-line-color": uiColors.line, "--notes-text-color": uiColors.text, "--notes-line-thickness": `${lineThickness}px` } as React.CSSProperties}>
       <aside className="sidebar">
         <div className="sidebar-heading-row">
           <h2>My Notes</h2>
@@ -2574,7 +2574,7 @@ function App() {
             <div className="all-notes-heading">
               <div><h1>Trash</h1><p>Restore deleted notes or remove them permanently.</p></div>
               <div className="trash-heading-controls">
-                <button type="button" className={`trash-preview-toggle ${trashPreviewVisible ? "selected" : ""}`} aria-pressed={trashPreviewVisible} onClick={() => setTrashPreviewVisible((visible) => !visible)}>{trashPreviewVisible ? "Hide Preview" : "Show Preview"}</button>
+                <button type="button" className="trash-empty-button trash-preview-toggle" aria-pressed={trashPreviewVisible} onClick={() => setTrashPreviewVisible((visible) => !visible)}>{trashPreviewVisible ? "Hide Preview" : "Show Preview"}</button>
                 <button className="trash-empty-button" disabled={moving || (trashedNotes.length === 0 && trashedFolders.length === 0)} onClick={() => setTrashPendingDeletion({ type: "all", label: "everything in Trash" })}>Empty Trash</button>
               </div>
             </div>
@@ -2777,10 +2777,10 @@ function App() {
                       {colorMenuOpen && (
                         <div className="note-color-submenu" role="menu" aria-label="Change interface color">
                           <div className="note-color-title">Appearance colors</div>
-                          {(["app", "menu", "line"] as const).map((key) => (
+                          {(["app", "menu", "line", "text"] as const).map((key) => (
                             <div className="note-color-setting" key={key}>
                               <div className="note-color-setting-header">
-                                <span>{key === "app" ? "App color" : key === "menu" ? "Menu color" : "Line color"}</span>
+                                <span>{key === "app" ? "App color" : key === "menu" ? "Menu color" : key === "line" ? "Line color" : "Text color"}</span>
                                 <input className="note-custom-color-input" type="color" value={uiColors[key]}
                                   aria-label={`${key} color picker`}
                                   onChange={(event) => updateUiColor(key, event.target.value)} />
@@ -2788,7 +2788,8 @@ function App() {
                               <div className="note-color-presets">
                                 {(key === "app" ? ["#050505", "#141414", "#292929", "#172334", "#291b30", "#183025"] :
                                   key === "menu" ? ["#242424", "#343434", "#474747", "#26394b", "#40304b", "#304638"] :
-                                  ["#292929", "#454545", "#666666", "#344e66", "#5c4568", "#47604f"]).map((shade) => (
+                                  key === "line" ? ["#292929", "#454545", "#666666", "#344e66", "#5c4568", "#47604f"] :
+                                  ["#f5f5f5", "#ffffff", "#d1d5db", "#f3c969", "#72cbb5", "#8b9cf7"]).map((shade) => (
                                   <button key={shade} type="button" className="note-color-swatch"
                                     style={{ backgroundColor: shade }} title={shade}
                                     aria-label={`Set ${key} color to ${shade}`}
@@ -2807,7 +2808,7 @@ function App() {
                               aria-label="Line thickness" />
                           </div>
                           <button type="button" className="note-color-reset"
-                            onClick={() => { updateUiColor("app", "#050505"); updateUiColor("menu", "#242424"); updateUiColor("line", "#292929"); updateLineThickness(1); }}>
+                            onClick={() => { updateUiColor("app", "#050505"); updateUiColor("menu", "#242424"); updateUiColor("line", "#292929"); updateUiColor("text", "#f5f5f5"); updateLineThickness(1); }}>
                             Reset appearance
                           </button>
                         </div>
