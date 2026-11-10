@@ -10,3 +10,8 @@
 .graph-physics-panel button{padding:7px 10px;border:1px solid #7777;border-radius:8px;background:transparent;color:inherit;cursor:pointer}
 .graph-physics-panel small{grid-column:1/-1;opacity:.6}
 @media(max-width:900px){.graph-physics-panel{grid-template-columns:repeat(2,minmax(0,1fr))}.graph-physics-panel button{justify-self:start}}
+
+/* Keep graph action buttons beside the physics controls, below the heading. */
+.graph-settings{display:flex;flex-direction:column;gap:10px;min-width:0}
+.graph-settings>.graph-actions{justify-content:flex-end;flex-wrap:wrap}
+.graph-settings>.graph-physics-panel{width:100%;box-sizing:border-box}

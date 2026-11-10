@@ -161,8 +161,10 @@ export default function GraphView({notes,selectedId,onOpenNote}:{notes:GraphNote
   function wheel(e:WheelEvent<SVGSVGElement>){e.preventDefault();const k=Math.max(.25,Math.min(4,transform.k*Math.exp(-e.deltaY*.001)));setTransform(t=>({...t,k}));}
   return <section className="graph-view">
     <header className="graph-header"><div><h1>Knowledge Graph</h1><p>{notes.length} notes · {data.edges.filter(e=>e.kind==='wiki').length} wiki links · {data.edges.filter(e=>e.kind!=='wiki').length} inferred connections</p></div>
-      <div className="graph-actions"><button onClick={()=>setScope('global')} className={scope==='global'?'active':''}>Global</button><button onClick={()=>setScope('local')} className={scope==='local'?'active':''} disabled={!selectedId}>Local</button><button onClick={()=>{setTransform({x:0,y:0,k:1});motion.current=new Map(data.nodes.map(n=>[n.id,{x:n.x,y:n.y,vx:0,vy:0}]));setLayout({});}}>Reset view</button><button onClick={()=>setPhysicsOpen(v=>!v)} aria-expanded={physicsOpen}>Physics {physicsOpen?"▴":"▾"}</button></div></header>
+</header>
     <div className="graph-controls"><input aria-label="Search graph notes" placeholder="Search nodes..." value={search} onChange={e=>setSearch(e.target.value)}/><label><input type="checkbox" checked={autoFolder} onChange={e=>setAutoFolder(e.target.checked)}/> Same folder</label><label><input type="checkbox" checked={autoContent} onChange={e=>setAutoContent(e.target.checked)}/> Similar content</label><label><input type="checkbox" checked={showOrphans} onChange={e=>setShowOrphans(e.target.checked)}/> Unconnected</label></div>
+    <div className="graph-settings">
+      <div className="graph-actions"><button onClick={()=>setScope('global')} className={scope==='global'?'active':''}>Global</button><button onClick={()=>setScope('local')} className={scope==='local'?'active':''} disabled={!selectedId}>Local</button><button onClick={()=>{setTransform({x:0,y:0,k:1});motion.current=new Map(data.nodes.map(n=>[n.id,{x:n.x,y:n.y,vx:0,vy:0}]));setLayout({});}}>Reset view</button><button onClick={()=>setPhysicsOpen(v=>!v)} aria-expanded={physicsOpen}>Physics {physicsOpen?"▴":"▾"}</button></div>
     {physicsOpen && <div className="graph-physics-panel" aria-label="Graph physics settings">
       {(Object.keys(DEFAULT_PHYSICS) as (keyof Physics)[]).map(key=><label className="graph-physics-control" key={key}>
         <span>{({center:'Center Force',repel:'Repel Force',link:'Link Force',distance:'Link Distance'} as Record<keyof Physics,string>)[key]} <output>{physics[key]}</output></span>
@@ -171,6 +173,7 @@ export default function GraphView({notes,selectedId,onOpenNote}:{notes:GraphNote
       <button type="button" onClick={()=>setPhysics({...DEFAULT_PHYSICS})}>Reset physics</button>
       <small>Changes apply live and are saved on this device.</small>
     </div>}
+    </div>
     <div className="graph-canvas"><svg ref={svg} viewBox={`0 0 ${W} ${H}`} onWheel={wheel} onPointerDown={e=>down(e)} onPointerMove={move} onPointerUp={up} onPointerCancel={up} aria-label="Interactive notes network">
       <g transform={`translate(${W/2+transform.x} ${H/2+transform.y}) scale(${transform.k}) translate(${-W/2} ${-H/2})`}>
         {visible.edges.map((e,i)=>{const a=positions.get(e.source)!,b=positions.get(e.target)!;return <line key={`${e.kind}-${i}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} className={`graph-edge graph-edge-${e.kind}`}/>;})}
