@@ -1687,3 +1687,18 @@ html, body, #root, .app, .editor { background: #080808; }
 .app.notes-light-theme .note-actions-toggle-state { color: #5f6368; }
 .app.notes-light-theme .graph-canvas { background: #f5f7fb; }
 .app.notes-light-theme .graph-node text { fill: #202124; stroke: #fff; }
+
+/* Keep All Notes → Graph View as tight as the original Graph View → Trash spacing. */
+.app .sidebar .root-folder { margin-bottom: 0; }
+.app .sidebar .graph-nav { margin-top: 3px; }
+
+/* Consistent compact spacing for the three sidebar navigation rows. */
+.app .sidebar .root-folder,
+.app .sidebar .trash-nav.graph-nav,
+.app .sidebar .trash-nav:not(.graph-nav) {
+  margin-top: 0;
+  margin-bottom: 3px;
+  min-height: 36px;
+  padding: 8px 12px;
+  box-sizing: border-box;
+}
