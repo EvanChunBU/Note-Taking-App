@@ -22,6 +22,7 @@ import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
 import "katex/dist/katex.min.css";
 import "./App.css";
+import FloatingPhotos from "./components/FloatingPhotos";
 
 
 type Note = {
@@ -146,6 +147,70 @@ function serializeNote(note: Note) {
   );
 }
 
+type PdfPhoto = {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  png: string;
+};
+
+type SavedPhoto = {
+  id: string;
+  src: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  crop?: {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+  };
+};
+
+async function preparePdfPhoto(photo: SavedPhoto): Promise<PdfPhoto> {
+  const image = new Image();
+
+  await new Promise<void>((resolve, reject) => {
+    image.onload = () => resolve();
+    image.onerror = () => reject(new Error("Could not load a photo"));
+    image.src = photo.src;
+  });
+
+  const crop = photo.crop ?? {
+    x: 0, y: 0, width: 1, height: 1,
+  };
+
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(image.naturalWidth * crop.width));
+  canvas.height = Math.max(1, Math.round(image.naturalHeight * crop.height));
+
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("Could not create image canvas");
+
+  context.drawImage(
+    image,
+    image.naturalWidth * crop.x,
+    image.naturalHeight * crop.y,
+    image.naturalWidth * crop.width,
+    image.naturalHeight * crop.height,
+    0,
+    0,
+    canvas.width,
+    canvas.height
+  );
+
+  return {
+    x: photo.x,
+    y: photo.y,
+    width: photo.width,
+    height: photo.height,
+    png: canvas.toDataURL("image/png").split(",")[1],
+  };
+}
+
 function App() {
   const [notes, setNotes] = useState<Note[]>([]);
   const [folders, setFolders] = useState<Folder[]>([]);
@@ -246,6 +311,10 @@ function App() {
   function finishEditorResize() { editorResizeRef.current = null; }
   const resizeRef = useRef<{ kind: "sidebar" | "split"; startX: number; startWidth: number; totalWidth: number } | null>(null);
   const workspaceRef = useRef<HTMLDivElement>(null);
+  const syncedScrollRef = useRef<{
+    pane: "editor" | "preview";
+    target: number;
+  } | null>(null);
 
   function startResize(event: ReactPointerEvent<HTMLDivElement>, kind: "sidebar" | "split") {
     if (event.button !== 0) return;
@@ -342,6 +411,22 @@ function App() {
   const [folderRenameValue, setFolderRenameValue] = useState("");
   const [newFolderName, setNewFolderName] = useState("");
   const [viewMode, setViewMode] = useState<ViewMode>("split");
+  const [syncSplitScrolling, setSyncSplitScrolling] = useState(() => {
+    return window.localStorage.getItem("notes-sync-split-scrolling") === "true";
+  });
+
+  function toggleSyncSplitScrolling() {
+    setSyncSplitScrolling(previous => {
+      const next = !previous;
+
+      window.localStorage.setItem(
+        "notes-sync-split-scrolling",
+        String(next)
+      );
+
+      return next;
+    });
+  }
   const [mainView, setMainView] = useState<"note" | "all" | "trash">("note");
   const [showAllNotesNav, setShowAllNotesNav] = useState(() => {
     try { return window.localStorage.getItem("notes-show-all-notes-nav") !== "false"; }
@@ -362,6 +447,10 @@ function App() {
   const quickInputRef = useRef<HTMLInputElement>(null);
   const quickResultsRef = useRef<HTMLDivElement>(null);
   const markdownEditorRef = useRef<HTMLTextAreaElement>(null);
+  // Photos portal into the same native scroll documents as the text.
+  const [editorPhotoTarget, setEditorPhotoTarget] = useState<HTMLDivElement | null>(null);
+  const [previewPhotoTarget, setPreviewPhotoTarget] = useState<HTMLDivElement | null>(null);
+
   type EditorSnapshot = { content: string; start: number; end: number };
   type EditorHistory = { undo: EditorSnapshot[]; redo: EditorSnapshot[]; lastTypeAt: number; lastKind: "typing" | "command" | null };
   const editorHistoryRef = useRef<Map<string, EditorHistory>>(new Map());
@@ -691,6 +780,16 @@ function App() {
     setColorMenuOpen(false);
     setSelectMenuOpen(false);
     setExportingPdf(true);
+    const originalViewMode = viewMode;
+    if (originalViewMode !== "preview") {
+      setViewMode("preview");
+
+      await new Promise<void>((resolve) => {
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => resolve());
+        });
+      });
+    }
     try {
       const name = (note.title || "Untitled Note")
         .replace(/[\\/:*?"<>|\x00-\x1f]/g, "-").trim().slice(0, 100) || "Untitled Note";
@@ -705,15 +804,50 @@ function App() {
       }
       setStatus("Generating PDF...");
 
+      const photoFile = `photo-overlays/${note.id}.json`;
+
+      let savedPhotos: SavedPhoto[] = [];
+
+      if (await exists(photoFile, FS)) {
+        const parsed: unknown = JSON.parse(
+          await readTextFile(photoFile, FS)
+        );
+
+        if (!Array.isArray(parsed)) {
+          throw new Error("Invalid photo overlay file");
+        }
+
+        savedPhotos = parsed as SavedPhoto[];
+      }
+
+      const pdfPhotos = await Promise.all(
+        savedPhotos.map(preparePdfPhoto)
+      );
+
+      const previewWidth =
+      workspaceRef.current
+        ?.querySelector<HTMLElement>(
+          ".preview-photo-pane .photo-scroll-document"
+        )
+        ?.clientWidth ?? 624;
+
       await invoke("export_note_pdf", {
         destination,
         markdown: note.content,
+        photos: pdfPhotos,
+        sourceWidth: previewWidth,
       });
+
       setStatus(`PDF exported to ${destination}`);
     } catch (error) {
       console.error("Native PDF export failed:", error);
       setStatus(`PDF export failed: ${String(error)}`);
     } finally {
+      // Switch back to the mode you were using
+      if (originalViewMode !== "preview") {
+        setViewMode(originalViewMode);
+      }
+
       setExportingPdf(false);
     }
   }
@@ -1240,6 +1374,59 @@ function App() {
 
   // All Markdown commands operate on the textarea selection and use the
   // existing changeNote/autosave pipeline.
+  
+  function handleSplitScroll(
+    event: React.UIEvent<HTMLDivElement>,
+    source: "editor" | "preview"
+  ) {
+    if (!syncSplitScrolling || viewMode !== "split") return;
+
+    const current = event.currentTarget;
+
+    // Ignore scroll events caused by synchronization.
+    const pending = syncedScrollRef.current;
+
+    if (pending && pending.pane === source) {
+      syncedScrollRef.current = null;
+      return;
+    }
+
+    const otherPane: "editor" | "preview" =
+      source === "editor" ? "preview" : "editor";
+
+    const other = workspaceRef.current?.querySelector<HTMLElement>(
+      otherPane === "editor"
+        ? ".editor-photo-pane"
+        : ".preview-photo-pane"
+    );
+
+    if (!other) return;
+
+    const currentMax = Math.max(
+      0,
+      current.scrollHeight - current.clientHeight
+    );
+
+    const otherMax = Math.max(
+      0,
+      other.scrollHeight - other.clientHeight
+    );
+
+    const progress =
+      currentMax > 0 ? current.scrollTop / currentMax : 0;
+
+    const targetScroll = progress * otherMax;
+
+    if (Math.abs(other.scrollTop - targetScroll) < 1) return;
+
+    syncedScrollRef.current = {
+      pane: otherPane,
+      target: targetScroll,
+    };
+
+    other.scrollTop = targetScroll;
+  }
+
   function handleMarkdownKeyDown(event: React.KeyboardEvent<HTMLTextAreaElement>) {
     if (!selectedId || moving || closingRef.current || event.nativeEvent.isComposing) return;
     const editor = event.currentTarget;
@@ -2225,6 +2412,22 @@ function App() {
     (note) => note.id === selectedId
   );
 
+  // Textareas normally own their scrolling, which makes sibling photo overlays
+  // lag. Expand the textarea to its content height and scroll the common pane.
+  useEffect(() => {
+    const editor = markdownEditorRef.current;
+    if (!editor) return;
+    const adjustHeight = () => {
+      editor.style.height = "0px";
+      editor.style.height = `${Math.max(editor.scrollHeight, editor.parentElement?.clientHeight ?? 0)}px`;
+    };
+    adjustHeight();
+    const observer = new ResizeObserver(adjustHeight);
+    if (editor.parentElement) observer.observe(editor.parentElement);
+    return () => observer.disconnect();
+  }, [selectedNote?.id, selectedNote?.content, viewMode, splitWidth]);
+
+
   const searchQuery = allNotesSearch.trim().toLocaleLowerCase();
   const visibleNotes = notes
     .filter((note) =>
@@ -2597,6 +2800,35 @@ function App() {
                       title="Save this note as a PDF">
                       <span className="note-menu-item-label">Export as PDF...</span>
                     </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="note-actions-toggle"
+                      disabled={moving}
+                      onClick={() => {
+                        setNoteActionsOpen(false);
+                        window.dispatchEvent(new Event("notes:import-photo"));
+                      }}
+                    >
+                      <span className="note-menu-item-label">
+                        Import Photo...
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitemcheckbox"
+                      aria-checked={syncSplitScrolling}
+                      className="note-actions-toggle"
+                      onClick={toggleSyncSplitScrolling}
+                    >
+                      <span className="note-menu-item-label">
+                        Sync Split Scrolling
+                      </span>
+
+                      <span className="note-actions-toggle-state">
+                        {syncSplitScrolling ? "On" : "Off"}
+                      </span>
+                    </button>
                     <button type="button" role="menuitem" className="note-actions-toggle"
                       disabled={choosingStorage || moving}
                       onClick={() => { void chooseNotesFolder(); }}
@@ -2667,18 +2899,38 @@ function App() {
               )}
             </div>
 
-            <div ref={workspaceRef} className={`note-workspace ${viewMode} ${editorSize.height !== null ? "custom-editor-height" : ""} resizable-workspace`}>
+            <div
+              ref={workspaceRef}
+              className={`note-workspace ${viewMode} ${
+                editorSize.height !== null ? "custom-editor-height" : ""
+                } resizable-workspace`}
+              >
+              {/* One photo manager, rendered into both native scroll documents. */}
+              <FloatingPhotos
+                key={`${storageRoot}:${selectedNote.id}`}
+                noteId={selectedNote.id}
+                storageRoot={storageRoot}
+                editorTarget={editorPhotoTarget}
+                previewTarget={previewPhotoTarget}
+              />
               {viewMode !== "preview" && (
-                <textarea
-                  ref={markdownEditorRef}
-                  className="markdown-editor"
-                  onKeyDown={handleMarkdownKeyDown}
-                  value={selectedNote.content}
-                  disabled={moving}
-                  onChange={handleMarkdownInput}
-                  placeholder="Start writing in Markdown..."
-                  spellCheck={false}
-                />
+                <div
+                  className="photo-scroll-pane editor-photo-pane"
+                  onScroll={(event) => handleSplitScroll(event, "editor")}
+                >
+                  <div className="photo-scroll-document" ref={setEditorPhotoTarget}>
+                    <textarea
+                      ref={markdownEditorRef}
+                      className="markdown-editor"
+                      onKeyDown={handleMarkdownKeyDown}
+                      value={selectedNote.content}
+                      disabled={moving}
+                      onChange={handleMarkdownInput}
+                      placeholder="Start writing in Markdown..."
+                      spellCheck={false}
+                    />
+                  </div>
+                </div>
               )}
 
               {viewMode === "split" && (
@@ -2690,16 +2942,20 @@ function App() {
                 />
               )}
               {viewMode !== "edit" && (
-                <div className="markdown-preview">
-                  <ReactMarkdown
-                    remarkPlugins={[
-                      remarkGfm,
-                      remarkMath,
-                    ]}
-                    rehypePlugins={[rehypeKatex]}
-                  >
-                    {selectedNote.content}
-                  </ReactMarkdown>
+                <div
+                  className="photo-scroll-pane preview-photo-pane"
+                  onScroll={(event) => handleSplitScroll(event, "preview")}
+                >
+                  <div className="photo-scroll-document" ref={setPreviewPhotoTarget}>
+                    <div className="markdown-preview">
+                      <ReactMarkdown
+                        remarkPlugins={[remarkGfm, remarkMath]}
+                        rehypePlugins={[rehypeKatex]}
+                      >
+                        {selectedNote.content}
+                      </ReactMarkdown>
+                    </div>
+                  </div>
                 </div>
               )}
               {(["top", "bottom", "left", "right", "top-left", "top-right", "bottom-left", "bottom-right"] as const).map((edge) => (
