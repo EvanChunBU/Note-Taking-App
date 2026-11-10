@@ -1484,3 +1484,62 @@ html, body, #root, .app, .editor { background: #080808; }
 .notes-pdf-print .notes-pdf-content .katex-display {
   overflow: visible;
 }
+
+/* Floating photos: each pane's text and photos share ONE native scroller. */
+.app .note-workspace .photo-scroll-pane {
+  position: relative; flex: 1 1 0; min-width: 0; min-height: 0;
+  height: 100%; overflow-y: auto; overflow-x: hidden;
+  overscroll-behavior: contain;
+}
+.app .note-workspace .photo-scroll-document {
+  position: relative; min-height: 100%; width: 100%;
+}
+.app .note-workspace .photo-scroll-pane .markdown-editor {
+  display: block; box-sizing: border-box; flex: none;
+  width: 100%; min-height: 100%; height: auto;
+  overflow: hidden; resize: none;
+}
+.app .note-workspace .photo-scroll-pane .markdown-preview {
+  display: flow-root; box-sizing: border-box; flex: none;
+  width: 100%; min-height: 100%; height: auto;
+  overflow: visible;
+}
+.app .note-workspace.split .editor-photo-pane {
+  flex: 0 0 var(--notes-split-width, 50%);
+  width: var(--notes-split-width, 50%);
+  border-right: 0;
+}
+.app .note-workspace.split .preview-photo-pane {
+  flex: 1 1 0; min-width: 0;
+}
+.app .note-workspace.edit .editor-photo-pane { flex: 1 1 100%; }
+.app .note-workspace.preview .preview-photo-pane { flex: 1 1 100%; }
+.app .photo-scroll-pane { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+.app .photo-scroll-pane:hover { scrollbar-color: #555 transparent; }
+.app .photo-scroll-pane::-webkit-scrollbar-thumb { background: transparent; }
+.app .photo-scroll-pane:hover::-webkit-scrollbar-thumb { background: #555; }
+
+.editor-photo-pane,
+.preview-photo-pane {
+  scroll-behavior: auto;
+  overscroll-behavior: contain;
+}
+
+/* Keep sync scrolling menu item on one line */
+.note-actions-toggle[role="menuitemcheckbox"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  white-space: nowrap;
+  min-width: 230px;
+}
+
+.note-actions-toggle[role="menuitemcheckbox"] .note-menu-item-label {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.note-actions-toggle[role="menuitemcheckbox"] .note-actions-toggle-state {
+  flex-shrink: 0;
+}

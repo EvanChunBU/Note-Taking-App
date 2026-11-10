@@ -1,0 +1,117 @@
+/* Photos are rendered inside each pane's native scrolling document. */
+.floating-photo-toolbar {
+  position: absolute; top: 12px; right: 12px; z-index: 7;
+  display: flex; gap: 6px; pointer-events: auto;
+}
+.floating-photo-toolbar button,
+.photo-crop-actions button {
+  background: #303030; color: #fff; border: 1px solid #555;
+  border-radius: 6px; padding: 6px 10px; cursor: pointer;
+}
+.floating-photo-toolbar button:disabled { opacity: .5; cursor: default; }
+.floating-photo-content { position: absolute; inset: 0; z-index: 6; pointer-events: none; }
+.floating-photo {
+  position: absolute; pointer-events: auto; touch-action: none; cursor: move;
+  border: 2px solid transparent; box-sizing: border-box; user-select: none;
+}
+.floating-photo.selected { border-color: #4b91ff; }
+.photo-image-clip { position: absolute; inset: 0; overflow: hidden; }
+.photo-image-clip img { display: block; object-fit: fill; pointer-events: none; user-select: none; }
+.floating-photo:not(.selected) .photo-resize { display: none; }
+.photo-resize {
+  position: absolute; right: -7px; bottom: -7px; z-index: 2;
+  width: 15px; height: 15px; background: #4b91ff; border: 2px solid #fff;
+  border-radius: 3px; cursor: nwse-resize; touch-action: none;
+}
+.photo-scroll-spacer { position: absolute; top: 0; left: 0; pointer-events: none; width: 1px; opacity: 0; }
+.photo-error {
+  position: absolute; bottom: 12px; left: 12px; z-index: 10;
+  max-width: 80%; background: #6b2222; color: white;
+  padding: 8px 12px; border-radius: 6px; pointer-events: auto;
+}
+.photo-crop-backdrop {
+  position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center;
+  justify-content: center; background: #000b; pointer-events: auto;
+}
+.photo-crop-dialog {
+  background: #202020; color: #eee; border: 1px solid #555; border-radius: 10px;
+  padding: 20px; max-width: min(90vw, 900px); max-height: 94vh; overflow: auto;
+}
+.photo-crop-dialog h3 { margin: 0 0 8px; }
+.photo-crop-dialog p { font-size: 12px; color: #bbb; }
+.photo-crop-stage {
+  position: relative; width: fit-content; max-width: 75vw; max-height: 67vh;
+  margin: 10px auto; line-height: 0; touch-action: none;
+}
+.photo-crop-stage > img {
+  display: block; max-width: 75vw; max-height: 67vh; width: auto; height: auto;
+  object-fit: contain; pointer-events: none; user-select: none;
+}
+.photo-crop-selection {
+  position: absolute; box-sizing: border-box; border: 2px solid #4b91ff;
+  box-shadow: 0 0 0 2000px #0007; cursor: move; touch-action: none;
+}
+.photo-crop-handle {
+  position: absolute; width: 13px; height: 13px; background: #4b91ff;
+  border: 2px solid white; box-sizing: border-box; touch-action: none;
+}
+.photo-crop-handle.tl { left: -7px; top: -7px; cursor: nwse-resize; }
+.photo-crop-handle.tr { right: -7px; top: -7px; cursor: nesw-resize; }
+.photo-crop-handle.bl { left: -7px; bottom: -7px; cursor: nesw-resize; }
+.photo-crop-handle.br { right: -7px; bottom: -7px; cursor: nwse-resize; }
+.photo-crop-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+
+/* Direct image cropping handles */
+
+.photo-edge-crop {
+  position: absolute;
+  z-index: 10;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+/* Left edge */
+.photo-edge-crop.left {
+  left: -5px;
+  top: 12px;
+  bottom: 12px;
+  width: 10px;
+  cursor: ew-resize;
+}
+
+/* Right edge */
+.photo-edge-crop.right {
+  right: -5px;
+  top: 12px;
+  bottom: 12px;
+  width: 10px;
+  cursor: ew-resize;
+}
+
+/* Top edge */
+.photo-edge-crop.top {
+  top: -5px;
+  left: 12px;
+  right: 12px;
+  height: 10px;
+  cursor: ns-resize;
+}
+
+/* Bottom edge */
+.photo-edge-crop.bottom {
+  bottom: -5px;
+  left: 12px;
+  right: 20px;
+  height: 10px;
+  cursor: ns-resize;
+}
+
+/* Show crop edges when selected */
+.floating-photo.selected .photo-edge-crop:hover {
+  background: rgba(75, 145, 255, 0.25);
+}
+
+/* Keep resize handle above crop handles */
+.photo-resize {
+  z-index: 11;
+}
