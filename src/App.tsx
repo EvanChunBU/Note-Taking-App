@@ -101,6 +101,11 @@ function folderPath(folder: string) {
   return folder ? `${VAULT}/${folder}` : VAULT;
 }
 
+// A folder contains itself and all nested folders, but not similarly named siblings.
+function isWithinFolder(folder: string, ancestor: string): boolean {
+  return folder === ancestor || folder.startsWith(`${ancestor}/`);
+}
+
 function notePath(note: Note) {
   return `${folderPath(note.folder)}/${note.id}.md`;
 }
@@ -1188,7 +1193,7 @@ function App() {
     if (moving || movePromiseRef.current || closingRef.current) return;
     setFolderPendingDeletion(null);
     const affected = notesRef.current.filter(
-      (note) => note.folder === path || note.folder.startsWith(`${path}/`)
+      (note) => isWithinFolder(note.folder, path)
     );
     runFolderOperation(async () => {
       await flushAllNotes();
@@ -1212,16 +1217,16 @@ function App() {
         queuesRef.current.delete(note.id);
       }
       updateNotes(notesRef.current.filter(
-        (note) => note.folder !== path && !note.folder.startsWith(`${path}/`)
+        (note) => !isWithinFolder(note.folder, path)
       ));
       setFolders((previous) => previous.filter(
-        (folder) => folder.path !== path && !folder.path.startsWith(`${path}/`)
+        (folder) => !isWithinFolder(folder.path, path)
       ));
       setExpanded((previous) => new Set([...previous].filter(
-        (folder) => folder !== path && !folder.startsWith(`${path}/`)
+        (folder) => !isWithinFolder(folder, path)
       )));
       setActiveFolder((previous) =>
-        previous === path || previous.startsWith(`${path}/`) ? parentFolder(path) : previous
+        isWithinFolder(previous, path) ? parentFolder(path) : previous
       );
       if (affected.some((note) => note.id === selectedId)) {
         setSelectedId(notesRef.current[0]?.id ?? null);
@@ -1607,7 +1612,7 @@ function App() {
     );
     const selectedNotes = [...bulkSelectedIds].filter((id) => {
       const note = notesRef.current.find((item) => item.id === id);
-      return note && !topFolders.some((path) => note.folder === path || note.folder.startsWith(`${path}/`));
+      return note && !topFolders.some((path) => isWithinFolder(note.folder, path));
     });
     if (topFolders.length === 0 && selectedNotes.length === 0) return;
 
@@ -1633,7 +1638,7 @@ function App() {
           }
           removedFolderPaths.push(path);
           notesRef.current.forEach((note) => {
-            if (note.folder === path || note.folder.startsWith(`${path}/`)) removedIds.add(note.id);
+            if (isWithinFolder(note.folder, path)) removedIds.add(note.id);
           });
           const contents = await scanTrashedFolder(id).catch(() => ({ noteTitles: [], nestedFolders: [] }));
           trashedFoldersBatch.push({ id, ...metadata, ...contents });
