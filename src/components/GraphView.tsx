@@ -61,7 +61,7 @@ function graphData(notes: GraphNote[], autoFolder: boolean, autoContent: boolean
 }
 
 type Physics = { center: number; repel: number; link: number; distance: number };
-const DEFAULT_PHYSICS: Physics = {center:35,repel:55,link:45,distance:105};
+const DEFAULT_PHYSICS: Physics = {center:100,repel:10,link:50,distance:30};
 const STORAGE_KEY = 'note-graph-physics-v1';
 function loadPhysics(): Physics {
   try {
