@@ -11,13 +11,21 @@
 .graph-physics-panel small{grid-column:1/-1;opacity:.6}
 @media(max-width:900px){.graph-physics-panel{grid-template-columns:repeat(2,minmax(0,1fr))}.graph-physics-panel button{justify-self:start}}
 
-/* Keep graph action buttons beside the physics controls, below the heading. */
-.graph-settings{display:flex;flex-direction:column;gap:10px;min-width:0}
-.graph-settings>.graph-actions{justify-content:flex-end;flex-wrap:wrap}
-.graph-settings>.graph-physics-panel{width:100%;box-sizing:border-box}
+.graph-edge-hierarchy{stroke:#e2ad4e;stroke-width:1.8;stroke-opacity:.8}.graph-folder-node rect{filter:drop-shadow(0 0 4px #e2ad4e44)}.graph-folder-node text{font-weight:650;fill:#f7e3bb}
 
-/* Keep relationship filters and graph action buttons on the same toolbar row. */
-.graph-toolbar-row{display:flex;align-items:center;justify-content:space-between;gap:14px;min-width:0;flex-wrap:wrap}
-.graph-toolbar-row>.graph-controls{flex:1 1 auto;min-width:0}
-.graph-toolbar-row>.graph-actions{flex:0 0 auto;margin-left:auto;justify-content:flex-end;flex-wrap:wrap}
-@media(max-width:1100px){.graph-toolbar-row>.graph-controls{flex-basis:100%}.graph-toolbar-row>.graph-actions{margin-left:auto}}
+/* Folder hierarchy connections */
+.graph-edge-hierarchy {
+  stroke: #e2ad4e;
+  stroke-width: 1.8;
+  stroke-opacity: 0.8;
+}
+
+/* Folder node styling */
+.graph-folder-node rect {
+  filter: drop-shadow(0 0 4px #e2ad4e44);
+}
+
+.graph-folder-node text {
+  font-weight: 650;
+  fill: #f7e3bb;
+}

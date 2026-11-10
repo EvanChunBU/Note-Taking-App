@@ -2582,7 +2582,7 @@ function App() {
 
       <main className="editor">
         {mainView === "graph" ? (
-          <GraphView notes={notes} selectedId={selectedId} onOpenNote={(id) => void selectNote(id)} />
+          <GraphView notes={notes} folders={folders} selectedId={selectedId} onOpenNote={(id) => void selectNote(id)} />
         ) : mainView === "trash" ? (
           <section className="all-notes-view">
             <div className="all-notes-heading">

@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent, type WheelEvent } from 'react';
 import './GraphView.css';
 
+export type GraphFolder = { path: string; name: string };
 export type GraphNote = { id: string; title: string; content: string; folder: string };
-type Edge = { source: string; target: string; kind: 'wiki' | 'folder' | 'content'; weight: number };
-type Node = { id: string; title: string; folder: string; x: number; y: number; degree: number };
+type Edge = { source: string; target: string; kind: 'wiki' | 'folder' | 'content' | 'hierarchy'; weight: number };
+type Node = { id: string; title: string; folder: string; x: number; y: number; degree: number; kind: 'note' | 'folder' };
 const W = 1100, H = 720;
 const wikiPattern = /\[\[([^\]]+)\]\]/g;
 const tokenize = (text: string) => new Set((text.toLowerCase().match(/[\p{L}\p{N}]{4,}/gu) || []).filter(w => !STOP.has(w)));
@@ -11,8 +12,13 @@ const STOP = new Set(['this','that','with','from','have','your','about','there',
 const clean = (s: string) => s.trim().replace(/\.md$/i, '').toLocaleLowerCase();
 function hash(s: string) { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; }
 function color(folder: string) { const palette = ['#8b9cf7','#f0a77a','#72cbb5','#d49bea','#f3c969','#8fbee8','#e991ad']; return palette[hash(folder || 'root') % palette.length]; }
-function graphData(notes: GraphNote[], autoFolder: boolean, autoContent: boolean): {nodes: Node[]; edges: Edge[]} {
-  const byId = new Map(notes.map(n => [n.id, n]));
+function graphData(notes: GraphNote[], folders: GraphFolder[], autoFolder: boolean, autoContent: boolean): {nodes: Node[]; edges: Edge[]} {
+  const folderPaths = new Set(folders.map(f => f.path));
+  for (const n of notes) { const segments=n.folder.split('/').filter(Boolean); for(let i=1;i<=segments.length;i++) folderPaths.add(segments.slice(0,i).join('/')); }
+  for (const path of [...folderPaths]) { const parts=path.split('/'); for(let i=1;i<parts.length;i++) folderPaths.add(parts.slice(0,i).join('/')); }
+  const folderId=(path:string)=>`__graph_folder__:${path}`;
+  const byId = new Map<string, unknown>(notes.map(n => [n.id, n]));
+  for(const path of folderPaths) byId.set(folderId(path),path);
   const byName = new Map<string, string[]>();
   for (const n of notes) { const key = clean(n.title); byName.set(key, [...(byName.get(key) || []), n.id]); }
   const edges: Edge[] = []; const seen = new Set<string>();
@@ -42,6 +48,12 @@ function graphData(notes: GraphNote[], autoFolder: boolean, autoContent: boolean
     for (const n of notes) if (n.folder) groups.set(n.folder,[...(groups.get(n.folder)||[]),n]);
     for (const group of groups.values()) for(let i=0;i<group.length;i++) for(let j=i+1;j<Math.min(group.length,i+7);j++) autoAdd(group[i].id,group[j].id,'folder',0.35);
   }
+  // Folder hierarchy is structural, independent of inferred same-folder links.
+  for(const path of folderPaths){
+    const parent=path.includes('/')?path.slice(0,path.lastIndexOf('/')):'';
+    if(parent && folderPaths.has(parent)) add(folderId(parent),folderId(path),'hierarchy',1);
+  }
+  for(const n of notes) if(n.folder && folderPaths.has(n.folder)) add(folderId(n.folder),n.id,'hierarchy',1);
   if (autoContent) {
     const terms = notes.map(n=>tokenize(`${n.title} ${n.content.slice(0,4000)}`));
     for(let i=0;i<notes.length;i++) for(let j=i+1;j<notes.length;j++) {
@@ -53,15 +65,19 @@ function graphData(notes: GraphNote[], autoFolder: boolean, autoContent: boolean
   }
   const degree = new Map<string,number>();
   for(const e of edges){degree.set(e.source,(degree.get(e.source)||0)+1);degree.set(e.target,(degree.get(e.target)||0)+1);}
-  const nodes = notes.map((n,i)=>{
-    const angle=i*2.399963229728653, radius=32+Math.sqrt(i/Math.max(1,notes.length))*Math.min(W,H)*.37;
-    return {id:n.id,title:n.title||'Untitled Note',folder:n.folder,x:W/2+Math.cos(angle)*radius,y:H/2+Math.sin(angle)*radius,degree:degree.get(n.id)||0};
+  const allEntries = [
+    ...notes.map(n=>({id:n.id,title:n.title||'Untitled Note',folder:n.folder,kind:'note' as const})),
+    ...[...folderPaths].sort().map(path=>({id:folderId(path),title:folders.find(f=>f.path===path)?.name||path.split('/').pop()||path,folder:path,kind:'folder' as const}))
+  ];
+  const nodes = allEntries.map((n,i)=>{
+    const angle=i*2.399963229728653, radius=32+Math.sqrt(i/Math.max(1,allEntries.length))*Math.min(W,H)*.37;
+    return {id:n.id,title:n.title,folder:n.folder,kind:n.kind,x:W/2+Math.cos(angle)*radius,y:H/2+Math.sin(angle)*radius,degree:degree.get(n.id)||0};
   });
   return {nodes,edges};
 }
 
 type Physics = { center: number; repel: number; link: number; distance: number };
-const DEFAULT_PHYSICS: Physics = {center:100,repel:10,link:50,distance:30};
+const DEFAULT_PHYSICS: Physics = {center:35,repel:55,link:45,distance:105};
 const STORAGE_KEY = 'note-graph-physics-v1';
 function loadPhysics(): Physics {
   try {
@@ -77,7 +93,7 @@ function loadPhysics(): Physics {
   } catch { return {...DEFAULT_PHYSICS}; }
 }
 
-export default function GraphView({notes,selectedId,onOpenNote}:{notes:GraphNote[];selectedId:string|null;onOpenNote:(id:string)=>void}) {
+export default function GraphView({notes,folders,selectedId,onOpenNote}:{notes:GraphNote[];folders:GraphFolder[];selectedId:string|null;onOpenNote:(id:string)=>void}) {
   const [physics,setPhysics]=useState<Physics>(loadPhysics);
   const [physicsOpen,setPhysicsOpen]=useState(false);
   const [layout,setLayout]=useState<Record<string,{x:number;y:number}>>({});
@@ -91,7 +107,7 @@ export default function GraphView({notes,selectedId,onOpenNote}:{notes:GraphNote
   const [transform,setTransform]=useState({x:0,y:0,k:1});
   const pointer=useRef<{id:number;type:'pan'|'node';node?:string;x:number;y:number;startX:number;startY:number;moved:boolean}|null>(null);
   const svg=useRef<SVGSVGElement>(null);
-  const data=useMemo(()=>graphData(notes,autoFolder,autoContent),[notes,autoFolder,autoContent]);
+  const data=useMemo(()=>graphData(notes,folders,autoFolder,autoContent),[notes,folders,autoFolder,autoContent]);
   const visible=useMemo(()=>{
     const local=new Set<string>();if(selectedId){local.add(selectedId);for(const e of data.edges) if(e.source===selectedId||e.target===selectedId){local.add(e.source);local.add(e.target);}}
     const nodes=data.nodes.filter(n=>(scope==='global'||local.has(n.id))&&(showOrphans||n.degree>0));
@@ -157,16 +173,12 @@ export default function GraphView({notes,selectedId,onOpenNote}:{notes:GraphNote
     if(p.type==='pan')setTransform(t=>({...t,x:t.x+dx*W/rect.width,y:t.y+dy*H/rect.height}));
     else if(p.node){const n=motion.current.get(p.node);if(n){n.x+=dx*W/rect.width/transform.k;n.y+=dy*H/rect.height/transform.k;n.vx=0;n.vy=0;}}
   }
-  function up(e:PointerEvent<SVGElement>){const p=pointer.current;if(!p||p.id!==e.pointerId)return;if(p.node&&!p.moved)onOpenNote(p.node);pointer.current=null;dragged.current=null;}
+  function up(e:PointerEvent<SVGElement>){const p=pointer.current;if(!p||p.id!==e.pointerId)return;if(p.node&&!p.moved && !p.node.startsWith('__graph_folder__:'))onOpenNote(p.node);pointer.current=null;dragged.current=null;}
   function wheel(e:WheelEvent<SVGSVGElement>){e.preventDefault();const k=Math.max(.25,Math.min(4,transform.k*Math.exp(-e.deltaY*.001)));setTransform(t=>({...t,k}));}
   return <section className="graph-view">
-    <header className="graph-header"><div><h1>Knowledge Graph</h1><p>{notes.length} notes · {data.edges.filter(e=>e.kind==='wiki').length} wiki links · {data.edges.filter(e=>e.kind!=='wiki').length} inferred connections</p></div>
-</header>
-    <div className="graph-settings">
-      <div className="graph-toolbar-row">
-        <div className="graph-controls"><input aria-label="Search graph notes" placeholder="Search nodes..." value={search} onChange={e=>setSearch(e.target.value)}/><label><input type="checkbox" checked={autoFolder} onChange={e=>setAutoFolder(e.target.checked)}/> Same folder</label><label><input type="checkbox" checked={autoContent} onChange={e=>setAutoContent(e.target.checked)}/> Similar content</label><label><input type="checkbox" checked={showOrphans} onChange={e=>setShowOrphans(e.target.checked)}/> Unconnected</label></div>
-        <div className="graph-actions"><button onClick={()=>setScope('global')} className={scope==='global'?'active':''}>Global</button><button onClick={()=>setScope('local')} className={scope==='local'?'active':''} disabled={!selectedId}>Local</button><button onClick={()=>{setTransform({x:0,y:0,k:1});motion.current=new Map(data.nodes.map(n=>[n.id,{x:n.x,y:n.y,vx:0,vy:0}]));setLayout({});}}>Reset view</button><button onClick={()=>setPhysicsOpen(v=>!v)} aria-expanded={physicsOpen}>Physics {physicsOpen?"▴":"▾"}</button></div>
-      </div>
+    <header className="graph-header"><div><h1>Knowledge Graph</h1><p>{notes.length} notes · {data.nodes.filter(n=>n.kind==='folder').length} folders · {data.edges.filter(e=>e.kind==='wiki').length} wiki links · {data.edges.filter(e=>e.kind!=='wiki').length} inferred connections</p></div>
+      <div className="graph-actions"><button onClick={()=>setScope('global')} className={scope==='global'?'active':''}>Global</button><button onClick={()=>setScope('local')} className={scope==='local'?'active':''} disabled={!selectedId}>Local</button><button onClick={()=>{setTransform({x:0,y:0,k:1});motion.current=new Map(data.nodes.map(n=>[n.id,{x:n.x,y:n.y,vx:0,vy:0}]));setLayout({});}}>Reset view</button><button onClick={()=>setPhysicsOpen(v=>!v)} aria-expanded={physicsOpen}>Physics {physicsOpen?"▴":"▾"}</button></div></header>
+    <div className="graph-controls"><input aria-label="Search graph notes" placeholder="Search nodes..." value={search} onChange={e=>setSearch(e.target.value)}/><label><input type="checkbox" checked={autoFolder} onChange={e=>setAutoFolder(e.target.checked)}/> Same folder</label><label><input type="checkbox" checked={autoContent} onChange={e=>setAutoContent(e.target.checked)}/> Similar content</label><label><input type="checkbox" checked={showOrphans} onChange={e=>setShowOrphans(e.target.checked)}/> Unconnected</label></div>
     {physicsOpen && <div className="graph-physics-panel" aria-label="Graph physics settings">
       {(Object.keys(DEFAULT_PHYSICS) as (keyof Physics)[]).map(key=><label className="graph-physics-control" key={key}>
         <span>{({center:'Center Force',repel:'Repel Force',link:'Link Force',distance:'Link Distance'} as Record<keyof Physics,string>)[key]} <output>{physics[key]}</output></span>
@@ -175,12 +187,11 @@ export default function GraphView({notes,selectedId,onOpenNote}:{notes:GraphNote
       <button type="button" onClick={()=>setPhysics({...DEFAULT_PHYSICS})}>Reset physics</button>
       <small>Changes apply live and are saved on this device.</small>
     </div>}
-    </div>
     <div className="graph-canvas"><svg ref={svg} viewBox={`0 0 ${W} ${H}`} onWheel={wheel} onPointerDown={e=>down(e)} onPointerMove={move} onPointerUp={up} onPointerCancel={up} aria-label="Interactive notes network">
       <g transform={`translate(${W/2+transform.x} ${H/2+transform.y}) scale(${transform.k}) translate(${-W/2} ${-H/2})`}>
         {visible.edges.map((e,i)=>{const a=positions.get(e.source)!,b=positions.get(e.target)!;return <line key={`${e.kind}-${i}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} className={`graph-edge graph-edge-${e.kind}`}/>;})}
-        {visible.nodes.map(n=>{const p=positions.get(n.id)!;const selected=n.id===selectedId;const faded=!isMatch(n);return <g key={n.id} className={`graph-node ${selected?'selected':''} ${faded?'dimmed':''}`} transform={`translate(${p.x} ${p.y})`} onPointerDown={e=>down(e,n.id)} style={{cursor:'grab'}}><circle r={Math.min(14,5+Math.sqrt(n.degree)*2.2)} fill={color(n.folder)}/><text y={-15} textAnchor="middle">{n.title.length>26?n.title.slice(0,25)+'…':n.title}</text><title>{n.title}{n.folder?` — ${n.folder}`:''}</title></g>;})}
+        {visible.nodes.map(n=>{const p=positions.get(n.id)!;const selected=n.id===selectedId;const faded=!isMatch(n);return <g key={n.id} className={`graph-node ${n.kind==='folder'?'graph-folder-node':''} ${selected?'selected':''} ${faded?'dimmed':''}`} transform={`translate(${p.x} ${p.y})`} onPointerDown={e=>down(e,n.id)} style={{cursor:'grab'}}>{n.kind==='folder' ? <rect x={-10} y={-9} width={20} height={18} rx={4} fill="#e2ad4e" stroke="#ffe0a2" strokeWidth={1.5}/> : <circle r={Math.min(14,5+Math.sqrt(n.degree)*2.2)} fill={color(n.folder)}/>}<text y={-15} textAnchor="middle">{n.title.length>26?n.title.slice(0,25)+'…':n.title}</text><title>{n.title}{n.folder?` — ${n.folder}`:''}</title></g>;})}
       </g></svg>{!visible.nodes.length&&<div className="graph-empty">No notes to display in this view.</div>}</div>
-    <footer className="graph-footer"><span><i className="graph-legend-wiki"/> Wiki links</span><span><i className="graph-legend-folder"/> Same folder</span><span><i className="graph-legend-content"/> Similar content</span><span>Drag nodes · Scroll to zoom · Drag background to pan · Click to open</span></footer>
+    <footer className="graph-footer"><span><i className="graph-legend-wiki"/> Wiki links</span><span><i className="graph-legend-folder"/> Same folder</span><span>▣ Folder hierarchy</span><span><i className="graph-legend-content"/> Similar content</span><span>Drag nodes · Scroll to zoom · Drag background to pan · Click to open</span></footer>
   </section>;
 }
