@@ -5,3 +5,7 @@ src-tauri/target/
 .env
 .env.local
 src-tauri/binaries/pandoc-aarch64-apple-darwin
+
+# PDF export binaries
+/src-tauri/binaries/pandoc-*
+/src-tauri/binaries/typst-*
