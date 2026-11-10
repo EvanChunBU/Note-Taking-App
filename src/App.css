@@ -1905,3 +1905,14 @@ html, body, #root, .app, .editor { background: #080808; }
 .app .view-toolbar button:focus-visible {
   text-decoration: none !important;
 }
+
+
+/* Dark appearance: keep the three-dot options trigger white in every state.
+   Light appearance continues to follow the configured line color. */
+.app:not(.notes-light-theme) .note-actions-trigger,
+.app:not(.notes-light-theme) .note-actions-trigger:hover,
+.app:not(.notes-light-theme) .note-actions-trigger:focus-visible,
+.app:not(.notes-light-theme) .note-actions-trigger:active,
+.app:not(.notes-light-theme) .note-actions-trigger[aria-expanded="true"] {
+  color: #ffffff !important;
+}
