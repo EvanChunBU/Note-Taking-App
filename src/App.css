@@ -1860,3 +1860,40 @@ html, body, #root, .app, .editor { background: #080808; }
   color: #111111 !important;
   border-color: #777777 !important;
 }
+
+
+/* Appearance-linked editor controls (both themes).
+   The toolbar itself is transparent; the menu color is used only for
+   interactive button surfaces, never as an opaque strip behind labels. */
+.app .view-toolbar {
+  background: transparent !important;
+  border-color: var(--notes-line-color, #292929);
+}
+.app .view-toolbar button {
+  background: transparent !important;
+  color: var(--notes-text-color, #f5f5f5) !important;
+  border: 1px solid transparent !important;
+}
+.app .view-toolbar button:hover,
+.app .view-toolbar button:focus-visible,
+.app .view-toolbar button.selected,
+.app .view-toolbar button.selected:hover,
+.app .view-toolbar button.selected:focus-visible,
+.app .view-toolbar button.selected:active {
+  background: var(--notes-menu-color, #242424) !important;
+  color: var(--notes-text-color, #f5f5f5) !important;
+}
+.app .view-toolbar button.selected {
+  border-color: var(--notes-line-color, #292929) !important;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+/* The three-dot icon follows the configured line color, even on hover. */
+.app .note-actions-trigger,
+.app .note-actions-trigger:hover,
+.app .note-actions-trigger:focus-visible,
+.app .note-actions-trigger[aria-expanded="true"] {
+  color: var(--notes-line-color, #292929) !important;
+  background: transparent !important;
+  border-color: transparent !important;
+}
