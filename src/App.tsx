@@ -23,6 +23,7 @@ import rehypeKatex from "rehype-katex";
 import "katex/dist/katex.min.css";
 import "./App.css";
 import FloatingPhotos from "./components/FloatingPhotos";
+import GraphView from "./components/GraphView";
 
 
 type Note = {
@@ -432,7 +433,7 @@ function App() {
       return next;
     });
   }
-  const [mainView, setMainView] = useState<"note" | "all" | "trash">("note");
+  const [mainView, setMainView] = useState<"note" | "all" | "trash" | "graph">("note");
   const [showAllNotesNav, setShowAllNotesNav] = useState(() => {
     try { return window.localStorage.getItem("notes-show-all-notes-nav") !== "false"; }
     catch { return true; }
@@ -2531,6 +2532,12 @@ function App() {
         </div>
         )}
 
+        <div className={`trash-nav graph-nav ${mainView === "graph" ? "folder-active" : ""}`}
+          role="button" tabIndex={0} onClick={() => { if (!moving) setMainView("graph"); }}
+          onKeyDown={(event) => { if ((event.key === "Enter" || event.key === " ") && !moving) { event.preventDefault(); setMainView("graph"); } }}>
+          <span>◉</span> Graph View
+        </div>
+
         <div
           className={`trash-nav ${mainView === "trash" ? "folder-active" : ""}`}
           onClick={() => { if (!moving) setMainView("trash"); }}
@@ -2558,7 +2565,9 @@ function App() {
       />
 
       <main className="editor">
-        {mainView === "trash" ? (
+        {mainView === "graph" ? (
+          <GraphView notes={notes} selectedId={selectedId} onOpenNote={(id) => void selectNote(id)} />
+        ) : mainView === "trash" ? (
           <section className="all-notes-view">
             <div className="all-notes-heading">
               <div><h1>Trash</h1><p>Restore deleted notes or remove them permanently.</p></div>
