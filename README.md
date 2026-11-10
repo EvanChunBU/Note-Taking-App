@@ -21,6 +21,27 @@ A local-first desktop note-taking app for macOS, built with **Tauri v2**, **Reac
 - **Local storage** of notes and image overlays, with autosaving
 - **Dark-themed interface** with breadcrumbs and folder hierarchy guides
 
+## Tech Stack
+
+| Category | Languages & Technologies |
+|---|---|
+| Frontend | TypeScript, React, HTML, CSS |
+| Backend | Rust |
+| Desktop Framework | Tauri v2 |
+| Build Tools | Vite, Node.js, npm, Cargo |
+| Note Formatting | Markdown, GitHub Flavored Markdown (GFM), KaTeX |
+| PDF Export | Pandoc, Typst |
+| Data Storage | Local filesystem, JSON |
+| Setup Automation | Bash |
+
+### Primary Languages
+
+- **TypeScript** — Frontend logic, note editing, and user interactions.
+- **Rust** — Native backend functionality and PDF generation integration.
+- **CSS** — Application styling and layout.
+- **HTML** — Frontend document structure.
+- **Bash** — Installation and setup scripts.
+
 ## Requirements
 
 - macOS (the PDF setup script currently targets Apple Silicon and Intel Macs)
