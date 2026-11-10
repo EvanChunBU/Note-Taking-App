@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type PointerEvent, type WheelEvent } from 'react';
+import { useEffect, useMemo, useRef, useState, type PointerEvent, type WheelEvent } from 'react';
 import './GraphView.css';
 
 export type GraphNote = { id: string; title: string; content: string; folder: string };
@@ -57,33 +57,38 @@ function graphData(notes: GraphNote[], autoFolder: boolean, autoContent: boolean
     const angle=i*2.399963229728653, radius=32+Math.sqrt(i/Math.max(1,notes.length))*Math.min(W,H)*.37;
     return {id:n.id,title:n.title||'Untitled Note',folder:n.folder,x:W/2+Math.cos(angle)*radius,y:H/2+Math.sin(angle)*radius,degree:degree.get(n.id)||0};
   });
-  // Deterministic, lightweight force layout. No backend or network requests.
-  const positions = new Map(nodes.map(n=>[n.id,n]));
-  for(let step=0;step<Math.min(110, 30+notes.length);step++) {
-    const delta=new Map(nodes.map(n=>[n.id,{x:0,y:0}]));
-    for(let i=0;i<nodes.length;i++) for(let j=i+1;j<nodes.length;j++) {
-      const a=nodes[i],b=nodes[j],dx=a.x-b.x,dy=a.y-b.y,d2=Math.max(80,dx*dx+dy*dy),f=11000/d2;
-      delta.get(a.id)!.x+=dx*f/Math.sqrt(d2);delta.get(a.id)!.y+=dy*f/Math.sqrt(d2);
-      delta.get(b.id)!.x-=dx*f/Math.sqrt(d2);delta.get(b.id)!.y-=dy*f/Math.sqrt(d2);
-    }
-    for(const e of edges) {
-      const a=positions.get(e.source)!,b=positions.get(e.target)!;const dx=b.x-a.x,dy=b.y-a.y,d=Math.max(1,Math.hypot(dx,dy));
-      const f=(d-(e.kind==='wiki'?105:155))*.008;
-      delta.get(a.id)!.x+=dx/d*f;delta.get(a.id)!.y+=dy/d*f;
-      delta.get(b.id)!.x-=dx/d*f;delta.get(b.id)!.y-=dy/d*f;
-    }
-    for(const n of nodes){const d=delta.get(n.id)!;n.x+=Math.max(-8,Math.min(8,d.x+(W/2-n.x)*.001));n.y+=Math.max(-8,Math.min(8,d.y+(H/2-n.y)*.001));}
-  }
   return {nodes,edges};
 }
+
+type Physics = { center: number; repel: number; link: number; distance: number };
+const DEFAULT_PHYSICS: Physics = {center:35,repel:55,link:45,distance:105};
+const STORAGE_KEY = 'note-graph-physics-v1';
+function loadPhysics(): Physics {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    const result = {...DEFAULT_PHYSICS};
+    for (const key of Object.keys(result) as (keyof Physics)[]) {
+      if (typeof saved[key] === 'number' && Number.isFinite(saved[key])) {
+        const max = key === 'distance' ? 250 : 100;
+        result[key] = Math.max(key === 'distance' ? 30 : 0, Math.min(max, saved[key]));
+      }
+    }
+    return result;
+  } catch { return {...DEFAULT_PHYSICS}; }
+}
+
 export default function GraphView({notes,selectedId,onOpenNote}:{notes:GraphNote[];selectedId:string|null;onOpenNote:(id:string)=>void}) {
+  const [physics,setPhysics]=useState<Physics>(loadPhysics);
+  const [physicsOpen,setPhysicsOpen]=useState(false);
+  const [layout,setLayout]=useState<Record<string,{x:number;y:number}>>({});
+  const motion=useRef(new Map<string,{x:number;y:number;vx:number;vy:number}>());
+  const dragged=useRef<string|null>(null);
   const [scope,setScope]=useState<'global'|'local'>('global');
   const [search,setSearch]=useState('');
   const [autoFolder,setAutoFolder]=useState(true);
   const [autoContent,setAutoContent]=useState(true);
   const [showOrphans,setShowOrphans]=useState(true);
   const [transform,setTransform]=useState({x:0,y:0,k:1});
-  const [offsets,setOffsets]=useState<Record<string,{x:number;y:number}>>({});
   const pointer=useRef<{id:number;type:'pan'|'node';node?:string;x:number;y:number;startX:number;startY:number;moved:boolean}|null>(null);
   const svg=useRef<SVGSVGElement>(null);
   const data=useMemo(()=>graphData(notes,autoFolder,autoContent),[notes,autoFolder,autoContent]);
@@ -92,21 +97,80 @@ export default function GraphView({notes,selectedId,onOpenNote}:{notes:GraphNote
     const nodes=data.nodes.filter(n=>(scope==='global'||local.has(n.id))&&(showOrphans||n.degree>0));
     const ids=new Set(nodes.map(n=>n.id));return {nodes,edges:data.edges.filter(e=>ids.has(e.source)&&ids.has(e.target))};
   },[data,scope,selectedId,showOrphans]);
-  const positions=new Map(visible.nodes.map(n=>[n.id,{x:n.x+(offsets[n.id]?.x||0),y:n.y+(offsets[n.id]?.y||0)}]));
+  useEffect(()=>{try {localStorage.setItem(STORAGE_KEY,JSON.stringify(physics));} catch { /* storage unavailable */ }},[physics]);
+  useEffect(()=>{
+    const alive=new Set(data.nodes.map(n=>n.id));
+    for (const id of motion.current.keys()) if(!alive.has(id)) motion.current.delete(id);
+    for (const n of data.nodes) if(!motion.current.has(n.id)) motion.current.set(n.id,{x:n.x,y:n.y,vx:0,vy:0});
+  },[data]);
+  useEffect(()=>{
+    let frame=0; let last=0;
+    const tick=(time:number)=>{
+      if(time-last>=25){
+        last=time;
+        const nodes=visible.nodes, edges=visible.edges, state=motion.current;
+        const force=new Map(nodes.map(n=>[n.id,{x:0,y:0}]));
+        const center=physics.center*.000055, repel=physics.repel*9, spring=physics.link*.00022;
+        for(let i=0;i<nodes.length;i++){
+          const a=state.get(nodes[i].id);if(!a)continue;
+          const fa=force.get(nodes[i].id)!;
+          fa.x+=(W/2-a.x)*center;fa.y+=(H/2-a.y)*center;
+          for(let j=i+1;j<nodes.length;j++){
+            const b=state.get(nodes[j].id);if(!b)continue;
+            const fb=force.get(nodes[j].id)!;
+            const dx=a.x-b.x,dy=a.y-b.y,d2=Math.max(100,dx*dx+dy*dy);
+            const f=repel/d2;
+            fa.x+=dx*f;fa.y+=dy*f;fb.x-=dx*f;fb.y-=dy*f;
+          }
+        }
+        for(const e of edges){
+          const a=state.get(e.source),b=state.get(e.target);if(!a||!b)continue;
+          const dx=b.x-a.x,dy=b.y-a.y,d=Math.max(1,Math.hypot(dx,dy));
+          const target=physics.distance*(e.kind==='wiki'?1:1.3);
+          const f=(d-target)*spring*(e.kind==='wiki'?1.4:.7);
+          const fx=dx/d*f,fy=dy/d*f;
+          force.get(e.source)!.x+=fx;force.get(e.source)!.y+=fy;
+          force.get(e.target)!.x-=fx;force.get(e.target)!.y-=fy;
+        }
+        const next:Record<string,{x:number;y:number}>={};
+        for(const n of nodes){const p=state.get(n.id);if(!p)continue;
+          if(dragged.current!==n.id){const f=force.get(n.id)!;
+            p.vx=Math.max(-10,Math.min(10,(p.vx+f.x)*.86));
+            p.vy=Math.max(-10,Math.min(10,(p.vy+f.y)*.86));
+            p.x+=p.vx;p.y+=p.vy;
+          }
+          next[n.id]={x:p.x,y:p.y};
+        }
+        setLayout(next);
+      }
+      frame=requestAnimationFrame(tick);
+    };
+    frame=requestAnimationFrame(tick);
+    return ()=>cancelAnimationFrame(frame);
+  },[visible,physics]);
+  const positions=new Map(visible.nodes.map(n=>[n.id,layout[n.id]||{x:n.x,y:n.y}]));
   const match=search.trim().toLocaleLowerCase();
   const isMatch=(n:Node)=>!match||`${n.title} ${n.folder}`.toLocaleLowerCase().includes(match);
-  function down(e:PointerEvent<SVGElement>,id?:string){if(e.button!==0)return;e.stopPropagation();(e.currentTarget as Element).setPointerCapture(e.pointerId);pointer.current={id:e.pointerId,type:id?'node':'pan',node:id,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,moved:false};}
+  function down(e:PointerEvent<SVGElement>,id?:string){if(e.button!==0)return;e.stopPropagation();(e.currentTarget as Element).setPointerCapture(e.pointerId);if(id)dragged.current=id;pointer.current={id:e.pointerId,type:id?'node':'pan',node:id,x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,moved:false};}
   function move(e:PointerEvent<SVGElement>){const p=pointer.current;if(!p||p.id!==e.pointerId)return;const dx=e.clientX-p.x,dy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;if(Math.hypot(e.clientX-p.startX,e.clientY-p.startY)>4)p.moved=true;
     const rect=svg.current?.getBoundingClientRect();if(!rect)return;
     if(p.type==='pan')setTransform(t=>({...t,x:t.x+dx*W/rect.width,y:t.y+dy*H/rect.height}));
-    else if(p.node)setOffsets(o=>({...o,[p.node]:{x:(o[p.node]?.x||0)+dx*W/rect.width/transform.k,y:(o[p.node]?.y||0)+dy*H/rect.height/transform.k}}));
+    else if(p.node){const n=motion.current.get(p.node);if(n){n.x+=dx*W/rect.width/transform.k;n.y+=dy*H/rect.height/transform.k;n.vx=0;n.vy=0;}}
   }
-  function up(e:PointerEvent<SVGElement>){const p=pointer.current;if(!p||p.id!==e.pointerId)return;if(p.node&&!p.moved)onOpenNote(p.node);pointer.current=null;}
+  function up(e:PointerEvent<SVGElement>){const p=pointer.current;if(!p||p.id!==e.pointerId)return;if(p.node&&!p.moved)onOpenNote(p.node);pointer.current=null;dragged.current=null;}
   function wheel(e:WheelEvent<SVGSVGElement>){e.preventDefault();const k=Math.max(.25,Math.min(4,transform.k*Math.exp(-e.deltaY*.001)));setTransform(t=>({...t,k}));}
   return <section className="graph-view">
     <header className="graph-header"><div><h1>Knowledge Graph</h1><p>{notes.length} notes · {data.edges.filter(e=>e.kind==='wiki').length} wiki links · {data.edges.filter(e=>e.kind!=='wiki').length} inferred connections</p></div>
-      <div className="graph-actions"><button onClick={()=>setScope('global')} className={scope==='global'?'active':''}>Global</button><button onClick={()=>setScope('local')} className={scope==='local'?'active':''} disabled={!selectedId}>Local</button><button onClick={()=>{setTransform({x:0,y:0,k:1});setOffsets({});}}>Reset view</button></div></header>
+      <div className="graph-actions"><button onClick={()=>setScope('global')} className={scope==='global'?'active':''}>Global</button><button onClick={()=>setScope('local')} className={scope==='local'?'active':''} disabled={!selectedId}>Local</button><button onClick={()=>{setTransform({x:0,y:0,k:1});motion.current=new Map(data.nodes.map(n=>[n.id,{x:n.x,y:n.y,vx:0,vy:0}]));setLayout({});}}>Reset view</button><button onClick={()=>setPhysicsOpen(v=>!v)} aria-expanded={physicsOpen}>Physics {physicsOpen?"▴":"▾"}</button></div></header>
     <div className="graph-controls"><input aria-label="Search graph notes" placeholder="Search nodes..." value={search} onChange={e=>setSearch(e.target.value)}/><label><input type="checkbox" checked={autoFolder} onChange={e=>setAutoFolder(e.target.checked)}/> Same folder</label><label><input type="checkbox" checked={autoContent} onChange={e=>setAutoContent(e.target.checked)}/> Similar content</label><label><input type="checkbox" checked={showOrphans} onChange={e=>setShowOrphans(e.target.checked)}/> Unconnected</label></div>
+    {physicsOpen && <div className="graph-physics-panel" aria-label="Graph physics settings">
+      {(Object.keys(DEFAULT_PHYSICS) as (keyof Physics)[]).map(key=><label className="graph-physics-control" key={key}>
+        <span>{({center:'Center Force',repel:'Repel Force',link:'Link Force',distance:'Link Distance'} as Record<keyof Physics,string>)[key]} <output>{physics[key]}</output></span>
+        <input type="range" min={key==='distance'?30:0} max={key==='distance'?250:100} step="1" value={physics[key]} onChange={e=>setPhysics(p=>({...p,[key]:Number(e.target.value)}))}/>
+      </label>)}
+      <button type="button" onClick={()=>setPhysics({...DEFAULT_PHYSICS})}>Reset physics</button>
+      <small>Changes apply live and are saved on this device.</small>
+    </div>}
     <div className="graph-canvas"><svg ref={svg} viewBox={`0 0 ${W} ${H}`} onWheel={wheel} onPointerDown={e=>down(e)} onPointerMove={move} onPointerUp={up} onPointerCancel={up} aria-label="Interactive notes network">
       <g transform={`translate(${W/2+transform.x} ${H/2+transform.y}) scale(${transform.k}) translate(${-W/2} ${-H/2})`}>
         {visible.edges.map((e,i)=>{const a=positions.get(e.source)!,b=positions.get(e.target)!;return <line key={`${e.kind}-${i}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} className={`graph-edge graph-edge-${e.kind}`}/>;})}
