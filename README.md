@@ -17,6 +17,45 @@ A local-first desktop note-taking app for macOS, built with **Tauri v2**, **Reac
 - **Local storage** of notes and image overlays, with autosaving
 - **Dark-themed interface** with breadcrumbs and folder hierarchy guides
 
+## Graph View
+
+Explore your notes through an interactive, Obsidian-inspired network visualization.
+
+### Note Connections
+
+- **Wiki links:** Type `[[Note Title]]` inside a note to manually create a connection.
+- **Same folder:** Automatically connect notes belonging to the same folder.
+- **Similar content:** Identify relationships between notes based on shared content.
+- **Global graph:** Display connections across your entire note collection.
+- **Local graph:** Focus on the selected note and its connections.
+
+### Graph Appearance and Navigation
+
+- Drag nodes to reposition them.
+- Zoom and pan to navigate the graph.
+- Click a node to open its corresponding note.
+- Search for notes and filter displayed connections.
+- Nodes are colored according to their folder.
+- Node size reflects the number of connections.
+
+### Graph Physics
+
+Customize the graph's force-directed layout using four adjustable settings:
+
+| Setting | Default | Description |
+|---|---|---|
+| Center Force | 100 | Pulls nodes toward the graph's center |
+| Repel Force | 10 | Pushes nodes away from each other |
+| Link Force | 50 | Controls attraction between connected notes |
+| Link Distance | 30 | Controls the preferred spacing between connected notes |
+
+Physics adjustments update the graph in real time and are saved locally. Use **Reset physics** to restore the default settings.
+
+### Graph Limitations
+
+- Automatic content relationships use text similarity rather than AI-based semantic understanding.
+- Wiki links create graph connections, but clickable wiki links in the Markdown editor and preview are not yet implemented.
+
 ## Tech Stack
 
 | Category | Languages & Technologies |
