@@ -1,22 +1,18 @@
-# Tauri + React + Typescript
-
-This template should help get you started developing with Tauri, React and Typescript in Vite.
-
-## Recommended IDE Setup
-
-- [VS Code](https://code.visualstudio.com/) + [Tauri](https://marketplace.visualstudio.com/items?itemName=tauri-apps.tauri-vscode) + [rust-analyzer](https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer)
-
 # Note-Taking-App
 
-A local-first desktop note-taking app for macOS, built with **Tauri v2**, **React**, **TypeScript**, and **CSS**. Write notes in Markdown, organize them into folders, and work with movable images on the page.
+A local-first desktop note-taking app for macOS, built with **Tauri v2**, **React**, **TypeScript**, and **CSS**. Write notes in Markdown, organize them into folders, explore connections in an interactive graph, and work with movable images on the page.
 
 ## Features
 
 - **Markdown editing and live preview** with GitHub Flavored Markdown and KaTeX math rendering
 - **Edit, Split, and Preview modes**
 - **Nested folders** and drag-and-drop organization for notes and folders
+- **Graph View** with draggable note nodes, global and local views, search, and relationship filters
+- **Wiki links** (`[[Note Title]]`) for explicit note-to-note connections
+- **Automatic graph relationships** based on shared folders and overlapping note content
 - **Floating images** that can be moved, resized, and cropped
 - **Image editing shortcuts** for copying, cutting, pasting, duplicating, and undo/redo, plus a right-click context menu
+- **Clipboard image pasting** from supported macOS image clipboard sources
 - **PDF export** using Pandoc and Typst; exporting from Edit or Split mode temporarily uses the Preview layout
 - **Local storage** of notes and image overlays, with autosaving
 - **Dark-themed interface** with breadcrumbs and folder hierarchy guides
@@ -95,6 +91,18 @@ When exporting a PDF, the app uses its Preview-mode layout even if you initiated
 
 **Distribution note:** The setup script is intended for local macOS development. A packaged release should verify that its bundled executables are portable and compatible with its target architecture; simply copying Homebrew executables is not a guaranteed standalone distribution strategy.
 
+## Graph View and note links
+
+Open **Graph View** from the sidebar to visualize connections between notes. Each node represents a note, and edges represent relationships.
+
+- **Manual links:** Type `[[Note Title]]` in a note to link it to another note with that title. For example, a note about probability can contain `[[Expected Value]]`.
+- **Automatic relationships:** The graph can also connect notes that share folders or have overlapping content. These inferred relationships are distinct from explicit wiki links and do not modify note text.
+- **Global graph:** Explore connections across the note collection.
+- **Local graph:** Focus on the selected note and its nearby connections.
+- **Explore:** Pan, zoom, drag nodes, search for notes, and click a node to open it. Use the graph controls to filter relationships or hide isolated notes.
+
+**Current limitations:** Wiki-link syntax creates graph connections, but it does not yet provide clickable links in the Markdown editor/preview or `[[` autocomplete. Automatic content connections use word overlap rather than AI semantic similarity. For reliable manual links, use the exact title of an existing note.
+
 ## Working with images
 
 Import images into a note and click an image to select or manipulate it. Right-click an image to open its editing menu.
@@ -109,7 +117,7 @@ Import images into a note and click an image to select or manipulate it. Right-c
 | `⌘⇧Z` | Redo image edit |
 | `Delete` | Delete selected image |
 
-Image shortcuts depend on image selection and keyboard focus. Normal text shortcuts remain available while editing Markdown. Image clipboard behavior is currently intended for use **within the app**.
+Image shortcuts depend on image selection and keyboard focus. Normal text shortcuts remain available while editing Markdown. You can also try pasting screenshots or copied images from other macOS apps using `⌘V`. Availability depends on how the source app exposes the image to the macOS webview clipboard; copying an image file in Finder may behave differently. Normal text pasting remains available in the Markdown editor.
 
 ## Project layout
 
@@ -120,7 +128,9 @@ Note-Taking-App/
 │   ├── App.css                 # Application styling
 │   └── components/
 │       ├── FloatingPhotos.tsx  # Floating image management
-│       └── FloatingPhotos.css  # Floating image styling
+│       ├── FloatingPhotos.css  # Floating image styling
+│       ├── GraphView.tsx       # Interactive note relationship graph
+│       └── GraphView.css       # Graph styling
 ├── src-tauri/                 # Tauri / Rust backend
 │   └── binaries/              # Local PDF tool executables (gitignored)
 ├── scripts/
