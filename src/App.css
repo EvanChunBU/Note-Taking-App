@@ -1596,3 +1596,94 @@ html, body, #root, .app, .editor { background: #080808; }
 /* Entire Trash cards open preview; action buttons retain their own behavior. */
 .app .trash-browser-list .trash-result { cursor: pointer; }
 .app .trash-browser-list .trash-result:hover { border-color: var(--notes-line-color, #666); }
+
+/* Match Graph View and All Notes spacing in the sidebar. */
+.app .sidebar .graph-nav,
+.app .sidebar .root-folder {
+  margin-top: 3px;
+  margin-bottom: 8px;
+  min-height: 36px;
+  padding: 9px 12px;
+  box-sizing: border-box;
+}
+
+/* One-click full appearance presets in Change color. */
+.note-theme-presets { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 14px; }
+.note-theme-preset { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 9px 6px; border: 1px solid var(--notes-line-color, #444); border-radius: 7px; background: transparent; color: inherit; font-size: 11px; cursor: pointer; }
+.note-theme-preset:hover { background: rgba(128,128,128,.15); }
+.note-theme-preset[aria-pressed="true"] { outline: 2px solid currentColor; outline-offset: -2px; }
+.note-theme-preset-swatch { display: grid; place-items: center; width: 100%; height: 32px; border: 1px solid; border-radius: 5px; font-size: 15px; font-weight: 700; }
+
+/* Light appearance: override fixed dark surfaces and typography without changing layout. */
+.app.notes-light-theme { color-scheme: light; color: var(--notes-text-color); --notes-raised: #e3e5e8; --notes-hover: #e9ebee; }
+.app.notes-light-theme .sidebar,
+.app.notes-light-theme .editor,
+.app.notes-light-theme .editor-header,
+.app.notes-light-theme .note-workspace,
+.app.notes-light-theme .markdown-editor,
+.app.notes-light-theme .markdown-preview,
+.app.notes-light-theme .photo-scroll-pane,
+.app.notes-light-theme .all-notes-view,
+.app.notes-light-theme .trash-view { background: var(--notes-app-color); color: var(--notes-text-color); }
+.app.notes-light-theme .note-actions-menu,
+.app.notes-light-theme .move-to-submenu,
+.app.notes-light-theme .note-color-submenu,
+.app.notes-light-theme .note-select-submenu,
+.app.notes-light-theme .quick-switcher-dialog,
+.app.notes-light-theme .folder-delete-dialog,
+.app.notes-light-theme .all-notes-result,
+.app.notes-light-theme .trash-result,
+.app.notes-light-theme .trash-preview-pane,
+.app.notes-light-theme .folder-create-form,
+.app.notes-light-theme .folder-rename-form,
+.app.notes-light-theme .all-notes-count { background: var(--notes-menu-color); color: var(--notes-text-color); border-color: var(--notes-line-color); }
+.app.notes-light-theme .sidebar h2,
+.app.notes-light-theme .title-input,
+.app.notes-light-theme .note-title,
+.app.notes-light-theme .folder-item,
+.app.notes-light-theme .folder-name,
+.app.notes-light-theme .root-folder,
+.app.notes-light-theme .trash-nav,
+.app.notes-light-theme .all-notes-heading h1,
+.app.notes-light-theme .all-notes-result-title,
+.app.notes-light-theme .trash-result-details strong,
+.app.notes-light-theme .markdown-preview h1,
+.app.notes-light-theme .markdown-preview h2,
+.app.notes-light-theme .markdown-preview h3,
+.app.notes-light-theme .markdown-preview h4,
+.app.notes-light-theme .markdown-preview strong,
+.app.notes-light-theme .markdown-preview .katex,
+.app.notes-light-theme .note-actions-toggle,
+.app.notes-light-theme .note-actions-delete,
+.app.notes-light-theme .note-color-title,
+.app.notes-light-theme .note-color-setting-header,
+.app.notes-light-theme .note-line-thickness-setting,
+.app.notes-light-theme .note-theme-preset,
+.app.notes-light-theme .view-toolbar button,
+.app.notes-light-theme .trash-preview-trigger { color: var(--notes-text-color) !important; }
+.app.notes-light-theme .markdown-preview code,
+.app.notes-light-theme .markdown-preview pre,
+.app.notes-light-theme .markdown-preview blockquote,
+.app.notes-light-theme .markdown-preview th,
+.app.notes-light-theme .view-toolbar,
+.app.notes-light-theme .sidebar > button,
+.app.notes-light-theme .trash-empty-button,
+.app.notes-light-theme .trash-actions button,
+.app.notes-light-theme .note-color-reset { background: var(--notes-menu-color); color: var(--notes-text-color); border-color: var(--notes-line-color); }
+.app.notes-light-theme .note-item:hover:not(.active),
+.app.notes-light-theme .folder-item:hover:not(.folder-active),
+.app.notes-light-theme .root-folder:hover,
+.app.notes-light-theme .graph-nav:hover,
+.app.notes-light-theme .note-actions-toggle:hover { background: var(--notes-hover); }
+.app.notes-light-theme .note-item.active,
+.app.notes-light-theme .folder-active,
+.app.notes-light-theme .view-toolbar button.selected { background: var(--notes-menu-color); color: var(--notes-text-color); }
+.app.notes-light-theme .note-id,
+.app.notes-light-theme .all-notes-heading p,
+.app.notes-light-theme .all-notes-result-folder,
+.app.notes-light-theme .all-notes-result-excerpt,
+.app.notes-light-theme .trash-result-details,
+.app.notes-light-theme .status-bar,
+.app.notes-light-theme .note-actions-toggle-state { color: #5f6368; }
+.app.notes-light-theme .graph-canvas { background: #f5f7fb; }
+.app.notes-light-theme .graph-node text { fill: #202124; stroke: #fff; }

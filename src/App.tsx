@@ -389,6 +389,20 @@ function App() {
     } catch { /* Storage unavailable */ }
     return defaults;
   });
+  const appearancePresets = [
+    { name: "Dark mode", colors: { app: "#050505", menu: "#242424", line: "#292929", text: "#f5f5f5" } },
+    { name: "Light mode", colors: { app: "#ffffff", menu: "#f0f0f0", line: "#d1d5db", text: "#202124" } },
+  ] as const;
+  function applyAppearancePreset(colors: Record<ColorSetting, string>) {
+    const next = { ...colors };
+    setUiColors(next);
+    try { window.localStorage.setItem("notes-ui-colors", JSON.stringify(next)); } catch { /* Storage unavailable */ }
+  }
+  const lightAppearance = (() => {
+    const hex = uiColors.app.replace("#", "");
+    const rgb = [0, 2, 4].map((i) => parseInt(hex.slice(i, i + 2), 16));
+    return (rgb[0] * .2126 + rgb[1] * .7152 + rgb[2] * .0722) > 165;
+  })();
   function updateUiColor(key: ColorSetting, value: string) {
     if (!/^#[0-9a-fA-F]{6}$/.test(value)) return;
     setUiColors(previous => {
@@ -2459,7 +2473,7 @@ function App() {
   return (
     <>
 
-    <div className={`app ${editorIsCustomized ? "editor-customized" : ""} ${editorIsCustomized && editorSize.width === null ? "editor-freeze-auto-width" : ""}`} style={{ "--notes-editor-left": `${editorSize.left}px`, "--notes-editor-sidebar-shift": editorIsCustomized ? `${editorAnchorSidebarWidth - sidebarWidth}px` : "0px", "--notes-editor-top": `${editorSize.top}px`, "--notes-editor-width": editorSize.width === null ? "100%" : `${editorSize.width}px`, "--notes-editor-height": editorSize.height === null ? "auto" : `${editorSize.height}px`, "--notes-sidebar-width": `${sidebarWidth}px`, "--notes-split-width": `${splitWidth}%`, "--notes-app-color": uiColors.app, "--notes-menu-color": uiColors.menu, "--notes-line-color": uiColors.line, "--notes-text-color": uiColors.text, "--notes-line-thickness": `${lineThickness}px` } as React.CSSProperties}>
+    <div className={`app ${lightAppearance ? "notes-light-theme" : ""} ${editorIsCustomized ? "editor-customized" : ""} ${editorIsCustomized && editorSize.width === null ? "editor-freeze-auto-width" : ""}`} style={{ "--notes-editor-left": `${editorSize.left}px`, "--notes-editor-sidebar-shift": editorIsCustomized ? `${editorAnchorSidebarWidth - sidebarWidth}px` : "0px", "--notes-editor-top": `${editorSize.top}px`, "--notes-editor-width": editorSize.width === null ? "100%" : `${editorSize.width}px`, "--notes-editor-height": editorSize.height === null ? "auto" : `${editorSize.height}px`, "--notes-sidebar-width": `${sidebarWidth}px`, "--notes-split-width": `${splitWidth}%`, "--notes-app-color": uiColors.app, "--notes-menu-color": uiColors.menu, "--notes-line-color": uiColors.line, "--notes-text-color": uiColors.text, "--notes-line-thickness": `${lineThickness}px` } as React.CSSProperties}>
       <aside className="sidebar">
         <div className="sidebar-heading-row">
           <h2>My Notes</h2>
@@ -2785,6 +2799,16 @@ function App() {
                       {colorMenuOpen && (
                         <div className="note-color-submenu" role="menu" aria-label="Change interface color">
                           <div className="note-color-title">Appearance colors</div>
+                          <div className="note-theme-presets" aria-label="Appearance presets">
+                            {appearancePresets.map((preset) => (
+                              <button key={preset.name} type="button" className="note-theme-preset"
+                                aria-pressed={(Object.keys(preset.colors) as ColorSetting[]).every((key) => uiColors[key].toLowerCase() === preset.colors[key].toLowerCase())}
+                                onClick={() => applyAppearancePreset(preset.colors)}>
+                                <span className="note-theme-preset-swatch" style={{ background: preset.colors.app, color: preset.colors.text, borderColor: preset.colors.line }}>Aa</span>
+                                {preset.name}
+                              </button>
+                            ))}
+                          </div>
                           {(["app", "menu", "line", "text"] as const).map((key) => (
                             <div className="note-color-setting" key={key}>
                               <div className="note-color-setting-header">
