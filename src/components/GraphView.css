@@ -62,3 +62,11 @@
   background: #7289ee33;
   border-color: #8199ff;
 }
+
+/* Uniform thin white connections in both 2D and 3D. */
+.graph-canvas .graph-edge,
+.graph-canvas .graph-edge-wiki,
+.graph-canvas .graph-edge-folder,
+.graph-canvas .graph-edge-content,
+.graph-canvas .graph-edge-hierarchy { stroke: #ffffff; stroke-width: 0.7px; }
+.graph-canvas-3d .graph-3d-edge { stroke: #ffffff; stroke-width: 0.7px; }

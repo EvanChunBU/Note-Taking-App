@@ -129,8 +129,8 @@ export default function Graph3D({nodes,edges,selectedId,onOpenNote,search,physic
     <svg ref={svg} viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Interactive three-dimensional notes and folders graph" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onWheel={wheel}>
       {edges.map((e,i)=>{
         const a=projected.get(e.source),b=projected.get(e.target);if(!a||!b)return null;
-        const stroke=e.kind==='wiki'?'#a4b5ff':e.kind==='hierarchy'?'#e2ad4e':e.kind==='folder'?'#9aabbb':'#79d5bb';
-        return <line key={`${e.kind}-${e.source}-${e.target}-${i}`} className="graph-3d-edge" x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={stroke} strokeWidth={e.kind==='hierarchy'?1.8:1.3} strokeOpacity={Math.max(.2,Math.min(.85,.55-(a.depth+b.depth)/1600))} strokeDasharray={e.kind==='folder'?'5 5':e.kind==='content'?'2 5':undefined}/>;
+        const stroke='#ffffff';
+        return <line key={`${e.kind}-${e.source}-${e.target}-${i}`} className="graph-3d-edge" x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke={stroke} strokeWidth={0.7} strokeOpacity={Math.max(.2,Math.min(.85,.55-(a.depth+b.depth)/1600))} strokeDasharray={e.kind==='folder'?'5 5':e.kind==='content'?'2 5':undefined}/>;
       })}
       {orderedNodes.map(n=>{
         const p=projected.get(n.id)!;
