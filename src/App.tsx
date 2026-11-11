@@ -365,6 +365,9 @@ function App() {
   useEffect(() => { window.localStorage.setItem("notes-sidebar-width", String(sidebarWidth)); }, [sidebarWidth]);
   useEffect(() => { window.localStorage.setItem("notes-split-width", String(splitWidth)); }, [splitWidth]);
 
+  // In-app clipboard: note/folder copies do not replace the system text clipboard.
+  const copiedItemRef = useRef<DragItem | null>(null);
+  const focusedSidebarItemRef = useRef<DragItem | null>(null);
   const [bulkSelecting, setBulkSelecting] = useState(false);
   const [bulkSelectedIds, setBulkSelectedIds] = useState<Set<string>>(new Set());
   const [bulkSelectedFolders, setBulkSelectedFolders] = useState<Set<string>>(new Set());
@@ -2217,7 +2220,7 @@ function App() {
                 data-sort-key={`n:${note.id}`}
                 className={`note-item ${bulkSelecting && bulkSelectedIds.has(note.id) ? "bulk-sidebar-selected" : ""} ${!bulkSelecting && selectedId === note.id ? "active" : ""} ${reorderTarget?.key === `n:${note.id}` ? `sort-${reorderTarget.side}` : ""}`}
                 style={{ marginLeft: `${depth * 16}px` }}
-                onPointerDown={(event) => { if (!bulkSelecting) beginPointerDrag(event, { type: "note", id: note.id }); }}
+                onPointerDown={(event) => { if (!bulkSelecting) { focusedSidebarItemRef.current = { type: "note", id: note.id }; beginPointerDrag(event, { type: "note", id: note.id }); } }}
                 onClick={() => {
                   if (moving || suppressClickRef.current) return;
                   if (bulkSelecting) {
@@ -2263,7 +2266,7 @@ function App() {
                 data-drop-folder={folder.path}
                 data-sort-key={`f:${folder.path}`}
                 onPointerDown={(event) => {
-                  if (!bulkSelecting) beginPointerDrag(event, { type: "folder", path: folder.path });
+                  if (!bulkSelecting) { focusedSidebarItemRef.current = { type: "folder", path: folder.path }; beginPointerDrag(event, { type: "folder", path: folder.path }); }
                 }}
               >
                 {bulkSelecting && <span className="sidebar-bulk-checkbox" role="checkbox" aria-checked={bulkSelectedFolders.has(folder.path)} aria-label={`Select folder ${folder.name}`} onClick={(event) => { event.stopPropagation(); setBulkSelectedFolders((previous) => { const next = new Set(previous); if (next.has(folder.path)) next.delete(folder.path); else next.add(folder.path); return next; }); }}>{bulkSelectedFolders.has(folder.path) ? "☑" : "☐"}</span>}
@@ -2394,6 +2397,79 @@ function App() {
     });
     void selectNote(note.id);
   }
+
+  // Cmd/Ctrl+C copies the selected sidebar note or folder. Cmd/Ctrl+V creates
+  // independent copies in the currently active folder, including nested trees.
+  // Never intercept clipboard shortcuts inside editors, inputs, or dialogs.
+  useEffect(() => {
+    const editable = (target: EventTarget | null) => {
+      const el = target instanceof Element ? target : null;
+      return !!el?.closest('input, textarea, [contenteditable="true"], [role="textbox"], [role="dialog"], [role="alertdialog"]');
+    };
+    async function onClipboardShortcut(event: KeyboardEvent) {
+      if (!(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey || editable(event.target)) return;
+      const key = event.key.toLowerCase();
+      if (key === "c") {
+        const item = focusedSidebarItemRef.current;
+        if (!item || (item.type === "note" ? !notesRef.current.some(n => n.id === item.id) : !folders.some(f => f.path === item.path))) return;
+        copiedItemRef.current = { ...item };
+        event.preventDefault();
+        setStatus(item.type === "note" ? "Note copied — select a destination folder and paste" : "Folder copied — select a destination folder and paste");
+      } else if (key === "v" && copiedItemRef.current) {
+        event.preventDefault();
+        if (moving || closingRef.current || movePromiseRef.current) return;
+        const item = copiedItemRef.current;
+        const destination = activeFolder;
+        try {
+          await flushAllNotes();
+          if (item.type === "note") {
+            const source = notesRef.current.find(n => n.id === item.id);
+            if (!source) { setStatus("Original note no longer exists"); return; }
+            const copy: Note = { ...source, id: crypto.randomUUID(), folder: destination };
+            await writeTextFile(notePath(copy), serializeNote(copy), FS);
+            updateNotes([...notesRef.current, copy]);
+            setSelectedId(copy.id);
+            focusedSidebarItemRef.current = { type: "note", id: copy.id };
+            setStatus("Note pasted");
+          } else {
+            const original = item.path;
+            if (!folders.some(f => f.path === original)) { setStatus("Original folder no longer exists"); return; }
+            const basename = original.split("/").pop()!;
+            let candidate = destination ? `${destination}/${basename}` : basename;
+            let index = 1;
+            while (await exists(folderPath(candidate), FS)) {
+              candidate = destination ? `${destination}/${basename} copy${index > 1 ? ` ${index}` : ""}` : `${basename} copy${index > 1 ? ` ${index}` : ""}`;
+              index++;
+            }
+            const sourceFolders = folders.filter(f => isWithinFolder(f.path, original)).sort((a,b) => a.path.length - b.path.length);
+            const sourceNotes = notesRef.current.filter(n => isWithinFolder(n.folder, original));
+            const copiedFolders: Folder[] = [];
+            const copiedNotes: Note[] = [];
+            for (const folder of sourceFolders) {
+              const path = candidate + folder.path.slice(original.length);
+              await mkdir(folderPath(path), { ...FS, recursive: true });
+              copiedFolders.push({ path, name: path.split("/").pop()! });
+            }
+            for (const note of sourceNotes) {
+              const copy: Note = { ...note, id: crypto.randomUUID(), folder: candidate + note.folder.slice(original.length) };
+              await writeTextFile(notePath(copy), serializeNote(copy), FS);
+              copiedNotes.push(copy);
+            }
+            setFolders(previous => [...previous, ...copiedFolders].sort((a,b) => a.path.localeCompare(b.path)));
+            updateNotes([...notesRef.current, ...copiedNotes]);
+            setExpanded(previous => new Set([...previous, destination, candidate]));
+            setActiveFolder(candidate);
+            focusedSidebarItemRef.current = { type: "folder", path: candidate };
+            setStatus(`Folder pasted (${copiedNotes.length} notes)`);
+          }
+        } catch (error) {
+          setStatus(`Paste failed: ${String(error)}`);
+        }
+      }
+    }
+    window.addEventListener("keydown", onClipboardShortcut);
+    return () => window.removeEventListener("keydown", onClipboardShortcut);
+  }, [folders, activeFolder, moving]);
 
   useEffect(() => {
     function onShortcut(event: KeyboardEvent) {
