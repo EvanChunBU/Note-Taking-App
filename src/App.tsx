@@ -2419,7 +2419,12 @@ function App() {
         event.preventDefault();
         if (moving || closingRef.current || movePromiseRef.current) return;
         const item = copiedItemRef.current;
-        const destination = activeFolder;
+        // Clicking a folder makes it active. When copying that same folder,
+        // paste beside it (into its parent) instead of nesting it inside itself.
+        // A different explicitly selected folder remains the paste destination.
+        const destination = item.type === "folder" && activeFolder === item.path
+          ? parentFolder(item.path)
+          : activeFolder;
         try {
           await flushAllNotes();
           if (item.type === "note") {
