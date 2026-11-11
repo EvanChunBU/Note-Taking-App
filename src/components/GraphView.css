@@ -13,19 +13,52 @@
 
 .graph-edge-hierarchy{stroke:#e2ad4e;stroke-width:1.8;stroke-opacity:.8}.graph-folder-node rect{filter:drop-shadow(0 0 4px #e2ad4e44)}.graph-folder-node text{font-weight:650;fill:#f7e3bb}
 
-/* Folder hierarchy connections */
-.graph-edge-hierarchy {
-  stroke: #e2ad4e;
-  stroke-width: 1.8;
-  stroke-opacity: 0.8;
-}
+/* Dimension switch: uses the existing graph button theme. */
+.graph-dimension-toggle{display:inline-flex;gap:3px;padding:3px;border:1px solid #8885;border-radius:9px;background:#8882}
+.graph-dimension-toggle button{min-width:40px}
+.graph-canvas.graph-canvas-3d{position:relative;overflow:hidden;touch-action:none;cursor:grab;background:radial-gradient(ellipse at 50% 45%,#1b2336 0%,#0e121c 65%,#090b11 100%)}
+.graph-canvas.graph-canvas-3d:active{cursor:grabbing}
+.graph-canvas-3d svg{width:100%;height:100%;display:block;touch-action:none}
+.graph-3d-hint{position:absolute;bottom:14px;left:16px;color:#c2cadb;font:11px system-ui,sans-serif;pointer-events:none;opacity:.72}
+.graph-3d-node text{font:12px system-ui,sans-serif;fill:#eef1ff;stroke:#0b1020;stroke-width:3px;paint-order:stroke;pointer-events:none}
+.graph-3d-node.dimmed{opacity:.12}
+.graph-3d-node.selected circle{stroke:#fff;stroke-width:3}
+.graph-3d-node.selected rect{stroke:#fff;stroke-width:2.5}
+.graph-3d-edge{stroke-linecap:round;pointer-events:none}
+.graph-3d-folder-label{font-weight:650!important;fill:#f7e3bb!important}
+@media(max-width:750px){.graph-3d-hint{font-size:10px}}
 
-/* Folder node styling */
-.graph-folder-node rect {
-  filter: drop-shadow(0 0 4px #e2ad4e44);
+/* Prevent text highlighting and native drag while panning/orbiting either graph. */
+.graph-canvas, .graph-canvas svg, .graph-canvas svg *,
+.graph-canvas-3d, .graph-canvas-3d svg, .graph-canvas-3d svg * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
 }
+.graph-canvas, .graph-canvas-3d { touch-action: none; }
+.graph-canvas svg, .graph-canvas-3d svg { touch-action: none; }
 
-.graph-folder-node text {
-  font-weight: 650;
-  fill: #f7e3bb;
+/* 2D/3D buttons use exactly the same styling as Global/Local/Reset/Physics. */
+.graph-actions .graph-dimension-toggle {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.graph-actions .graph-dimension-toggle button {
+  min-width: 0;
+  padding: 7px 13px;
+  border: 1px solid #7777;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.graph-actions .graph-dimension-toggle button.active {
+  background: #7289ee33;
+  border-color: #8199ff;
 }
