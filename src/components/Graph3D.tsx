@@ -94,7 +94,7 @@ export default function Graph3D({nodes,edges,selectedId,onOpenNote,search,physic
       const rx=p.x*cy-p.z*sy, rz=p.x*sy+p.z*cy;
       const ry=p.y*cp-rz*sp, depth=p.y*sp+rz*cp;
       const perspective=850/(850+Math.max(-700,depth));
-      const scale=Math.max(.25,Math.min(2.5,perspective*camera.zoom));
+      const scale=Math.max(.005,Math.min(2.5,perspective*camera.zoom));
       result.set(n.id,{x:W/2+rx*scale,y:H/2+ry*scale,depth,scale});
     }
     return result;
@@ -119,7 +119,7 @@ export default function Graph3D({nodes,edges,selectedId,onOpenNote,search,physic
     pointer.current=null;
   };
   const wheel=(e:WheelEvent<SVGSVGElement>)=>{
-    e.preventDefault();setCamera(c=>({...c,zoom:Math.max(.3,Math.min(4,c.zoom*Math.exp(-e.deltaY*.001)))}));
+    e.preventDefault();setCamera(c=>({...c,zoom:Math.max(.015,Math.min(4,c.zoom*Math.exp(-e.deltaY*.001)))}));
   };
   const clickNode=(e:MouseEvent<SVGGElement>,id:string)=>{
     e.stopPropagation();if(!movedRecently.current&&!id.startsWith(folderPrefix))onOpenNote(id);

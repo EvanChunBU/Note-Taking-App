@@ -126,3 +126,70 @@
   top: 24px; bottom: auto; right: 26px;
 }
 .graph-stage-fullscreen > .graph-corner-hit { display: none; }
+
+/* Physics controls float above the graph rather than pushing its canvas down. */
+.graph-stage > .graph-physics-overlay {
+  position: absolute !important;
+  top: 12px; left: 12px; right: 12px;
+  z-index: 30;
+  margin: 0 !important;
+  max-height: min(245px, 50%);
+  overflow-y: auto;
+  box-sizing: border-box;
+  background: rgba(14, 16, 23, .96);
+  border: 1px solid rgba(180, 190, 210, .3);
+  border-radius: 12px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, .4);
+}
+/* The fullscreen toolbar is revealed only by approaching the top edge. */
+.graph-top-hover-zone { display: none; }
+.graph-fullscreen-physics-toggle { display: none; }
+.graph-stage-fullscreen > .graph-top-hover-zone {
+  display: block;
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 100px; z-index: 18;
+  pointer-events: auto;
+}
+.graph-stage-fullscreen > .graph-physics-overlay {
+  top: 66px; left: 24px; right: 24px;
+  max-height: min(245px, 42vh);
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transform: translateY(-7px);
+  transition: opacity .15s ease, transform .15s ease, visibility .15s;
+}
+.graph-stage-fullscreen > .graph-fullscreen-physics-toggle {
+  display: block; position: absolute;
+  top: 18px; right: 190px; z-index: 32;
+  border: 1px solid rgba(215, 223, 245, .5);
+  border-radius: 9px; background: rgba(20, 25, 38, .94);
+  color: #fff; padding: 9px 12px;
+  font: 600 12px system-ui, sans-serif; cursor: pointer;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transform: translateY(-5px);
+  transition: opacity .15s ease, transform .15s ease, visibility .15s;
+}
+.graph-stage-fullscreen > .graph-fullscreen-button {
+  top: 18px; right: 24px; bottom: auto;
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transform: translateY(-5px);
+}
+.graph-stage-fullscreen:has(> .graph-top-hover-zone:hover) > .graph-fullscreen-button,
+.graph-stage-fullscreen:has(> .graph-fullscreen-button:hover) > .graph-fullscreen-button,
+.graph-stage-fullscreen:has(> .graph-fullscreen-physics-toggle:hover) > .graph-fullscreen-button,
+.graph-stage-fullscreen:has(> .graph-physics-overlay:hover) > .graph-fullscreen-button,
+.graph-stage-fullscreen:has(> .graph-physics-overlay:focus-within) > .graph-fullscreen-button,
+.graph-stage-fullscreen > .graph-fullscreen-button:focus-visible,
+.graph-stage-fullscreen:has(> .graph-top-hover-zone:hover) > .graph-fullscreen-physics-toggle,
+.graph-stage-fullscreen:has(> .graph-fullscreen-physics-toggle:hover) > .graph-fullscreen-physics-toggle,
+.graph-stage-fullscreen:has(> .graph-fullscreen-button:hover) > .graph-fullscreen-physics-toggle,
+.graph-stage-fullscreen:has(> .graph-physics-overlay:hover) > .graph-fullscreen-physics-toggle,
+.graph-stage-fullscreen:has(> .graph-physics-overlay:focus-within) > .graph-fullscreen-physics-toggle,
+.graph-stage-fullscreen > .graph-fullscreen-physics-toggle:focus-visible {
+  opacity: 1; visibility: visible; pointer-events: auto; transform: none;
+}
+.graph-stage-fullscreen:has(> .graph-top-hover-zone:hover) > .graph-physics-overlay,
+.graph-stage-fullscreen:has(> .graph-physics-overlay:hover) > .graph-physics-overlay,
+.graph-stage-fullscreen:has(> .graph-physics-overlay:focus-within) > .graph-physics-overlay,
+.graph-stage-fullscreen:has(> .graph-fullscreen-physics-toggle:hover) > .graph-physics-overlay {
+  opacity: 1; visibility: visible; pointer-events: auto; transform: none;
+}

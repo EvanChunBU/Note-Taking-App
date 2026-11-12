@@ -198,7 +198,9 @@ export default function GraphView({notes,folders,selectedId,onOpenNote}:{notes:G
     <header className="graph-header"><div><h1>Knowledge Graph</h1><p>{notes.length} notes · {data.nodes.filter(n=>n.kind==='folder').length} folders · {data.edges.filter(e=>e.kind==='wiki').length} wiki links · {data.edges.filter(e=>e.kind!=='wiki').length} inferred connections</p></div>
       <div className="graph-actions"><div className="graph-dimension-toggle" role="group" aria-label="Graph dimension"><button type="button" aria-pressed={dimension==='2d'} className={dimension==='2d'?'active':''} onClick={()=>setDimension('2d')}>2D</button><button type="button" aria-pressed={dimension==='3d'} className={dimension==='3d'?'active':''} onClick={()=>setDimension('3d')}>3D</button></div><button onClick={()=>setScope('global')} className={scope==='global'?'active':''}>Global</button><button onClick={()=>setScope('local')} className={scope==='local'?'active':''} disabled={!selectedId}>Local</button><button onClick={()=>{setTransform({x:0,y:0,k:1});motion.current=new Map(data.nodes.map(n=>[n.id,{x:n.x,y:n.y,vx:0,vy:0}]));setLayout({});setReset3D(v=>v+1);}}>Reset view</button><button onClick={()=>setPhysicsOpen(v=>!v)} aria-expanded={physicsOpen}>Physics {physicsOpen?"▴":"▾"}</button></div></header>
     <div className="graph-controls"><input aria-label="Search graph notes" placeholder="Search nodes..." value={search} onChange={e=>setSearch(e.target.value)}/><label><input type="checkbox" checked={autoFolder} onChange={e=>setAutoFolder(e.target.checked)}/> Same folder</label><label><input type="checkbox" checked={autoContent} onChange={e=>setAutoContent(e.target.checked)}/> Similar content</label><label><input type="checkbox" checked={showOrphans} onChange={e=>setShowOrphans(e.target.checked)}/> Unconnected</label></div>
-    {physicsOpen && <div className="graph-physics-panel" aria-label="Graph physics settings">
+    <div className={`graph-stage ${graphFullscreen ? 'graph-stage-fullscreen' : ''}`}>
+      <div className="graph-top-hover-zone" aria-hidden="true" />
+    {physicsOpen && <div className="graph-physics-panel graph-physics-overlay" aria-label="Graph physics settings">
       {(Object.keys(DEFAULT_PHYSICS) as (keyof Physics)[]).map(key=><label className="graph-physics-control" key={key}>
         <span>{({center:'Center Force',repel:'Repel Force',link:'Link Force',distance:'Link Distance'} as Record<keyof Physics,string>)[key]} <output>{physics[key]}</output></span>
         <input type="range" min={key==='distance'?30:0} max={key==='distance'?250:100} step="1" value={physics[key]} onChange={e=>setPhysics(p=>({...p,[key]:Number(e.target.value)}))}/>
@@ -206,7 +208,8 @@ export default function GraphView({notes,folders,selectedId,onOpenNote}:{notes:G
       <button type="button" onClick={()=>setPhysics({...DEFAULT_PHYSICS})}>Reset physics</button>
       <small>Changes apply live and are saved on this device.</small>
     </div>}
-    <div className={`graph-stage ${graphFullscreen ? 'graph-stage-fullscreen' : ''}`}>
+
+      {graphFullscreen && <button type="button" className="graph-fullscreen-physics-toggle" onClick={() => setPhysicsOpen(value => !value)} aria-expanded={physicsOpen}>Physics {physicsOpen ? '▴' : '▾'}</button>}
       <div className="graph-corner-hit" aria-hidden="true" />
       <button
         type="button"
