@@ -70,3 +70,59 @@
 .graph-canvas .graph-edge-content,
 .graph-canvas .graph-edge-hierarchy { stroke: #ffffff; stroke-width: 0.7px; }
 .graph-canvas-3d .graph-3d-edge { stroke: #ffffff; stroke-width: 0.7px; }
+
+
+/* Hover-revealed fullscreen action in the lower-right of either graph. */
+.graph-stage { position: relative; min-width: 0; }
+.graph-stage > .graph-canvas { width: 100%; }
+.graph-fullscreen-button {
+  position: absolute;
+  right: 15px;
+  bottom: 15px;
+  z-index: 10;
+  padding: 9px 12px;
+  border: 1px solid rgba(215, 223, 245, .5);
+  border-radius: 9px;
+  background: rgba(20, 25, 38, .92);
+  color: #fff;
+  font: 600 12px system-ui, sans-serif;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(4px);
+  transition: opacity .15s ease, transform .15s ease, visibility .15s;
+  pointer-events: none;
+}
+/* Only reveal near the bottom-right corner, not when hovering anywhere on the graph. */
+.graph-stage:has(> .graph-fullscreen-button:hover) > .graph-fullscreen-button,
+.graph-stage:has(> .graph-fullscreen-button:focus-visible) > .graph-fullscreen-button,
+.graph-stage:has(> .graph-fullscreen-button:active) > .graph-fullscreen-button {
+  opacity: 1; visibility: visible; transform: none; pointer-events: auto;
+}
+.graph-stage:has(> .graph-corner-hit:hover) > .graph-fullscreen-button {
+  opacity: 1; visibility: visible; transform: none; pointer-events: auto;
+}
+.graph-corner-hit {
+  position: absolute; right: 0; bottom: 0; width: 150px; height: 105px;
+  z-index: 9; background: transparent;
+}
+.graph-stage:has(> .graph-corner-hit:hover) > .graph-fullscreen-button { z-index: 11; }
+.graph-stage-fullscreen {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2147483000;
+  width: 100vw;
+  height: 100vh;
+  padding: 12px;
+  box-sizing: border-box;
+  background: #0b0f19;
+  display: flex;
+}
+.graph-stage-fullscreen > .graph-canvas {
+  flex: 1; height: 100% !important; min-height: 0;
+}
+.graph-stage-fullscreen > .graph-fullscreen-button {
+  opacity: 1; visibility: visible; transform: none; pointer-events: auto;
+  top: 24px; bottom: auto; right: 26px;
+}
+.graph-stage-fullscreen > .graph-corner-hit { display: none; }

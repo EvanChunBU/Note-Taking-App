@@ -116,6 +116,20 @@ export default function GraphView({notes,folders,selectedId,onOpenNote}:{notes:G
     const nodes=data.nodes.filter(n=>(scope==='global'||local.has(n.id))&&(showOrphans||n.degree>0));
     const ids=new Set(nodes.map(n=>n.id));return {nodes,edges:data.edges.filter(e=>ids.has(e.source)&&ids.has(e.target))};
   },[data,scope,selectedId,showOrphans]);
+  const [graphFullscreen, setGraphFullscreen] = useState(false);
+  useEffect(() => {
+    if (!graphFullscreen) return;
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setGraphFullscreen(false);
+    };
+    document.addEventListener('keydown', onEscape);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onEscape);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [graphFullscreen]);
   useEffect(()=>{try{localStorage.setItem('notes-graph-dimension',dimension)}catch{/* storage unavailable */}},[dimension]);
   useEffect(()=>{try {localStorage.setItem(STORAGE_KEY,JSON.stringify(physics));} catch { /* storage unavailable */ }},[physics]);
   useEffect(()=>{
@@ -179,7 +193,7 @@ export default function GraphView({notes,folders,selectedId,onOpenNote}:{notes:G
     else if(p.node){const n=motion.current.get(p.node);if(n){n.x+=dx*W/rect.width/transform.k;n.y+=dy*H/rect.height/transform.k;n.vx=0;n.vy=0;}}
   }
   function up(e:PointerEvent<SVGElement>){const p=pointer.current;if(!p||p.id!==e.pointerId)return;if(p.node&&!p.moved && !p.node.startsWith('__graph_folder__:'))onOpenNote(p.node);pointer.current=null;dragged.current=null;}
-  function wheel(e:WheelEvent<SVGSVGElement>){e.preventDefault();const k=Math.max(.25,Math.min(4,transform.k*Math.exp(-e.deltaY*.001)));setTransform(t=>({...t,k}));}
+  function wheel(e:WheelEvent<SVGSVGElement>){e.preventDefault();const k=Math.max(.015,Math.min(4,transform.k*Math.exp(-e.deltaY*.001)));setTransform(t=>({...t,k}));}
   return <section className="graph-view">
     <header className="graph-header"><div><h1>Knowledge Graph</h1><p>{notes.length} notes · {data.nodes.filter(n=>n.kind==='folder').length} folders · {data.edges.filter(e=>e.kind==='wiki').length} wiki links · {data.edges.filter(e=>e.kind!=='wiki').length} inferred connections</p></div>
       <div className="graph-actions"><div className="graph-dimension-toggle" role="group" aria-label="Graph dimension"><button type="button" aria-pressed={dimension==='2d'} className={dimension==='2d'?'active':''} onClick={()=>setDimension('2d')}>2D</button><button type="button" aria-pressed={dimension==='3d'} className={dimension==='3d'?'active':''} onClick={()=>setDimension('3d')}>3D</button></div><button onClick={()=>setScope('global')} className={scope==='global'?'active':''}>Global</button><button onClick={()=>setScope('local')} className={scope==='local'?'active':''} disabled={!selectedId}>Local</button><button onClick={()=>{setTransform({x:0,y:0,k:1});motion.current=new Map(data.nodes.map(n=>[n.id,{x:n.x,y:n.y,vx:0,vy:0}]));setLayout({});setReset3D(v=>v+1);}}>Reset view</button><button onClick={()=>setPhysicsOpen(v=>!v)} aria-expanded={physicsOpen}>Physics {physicsOpen?"▴":"▾"}</button></div></header>
@@ -192,11 +206,23 @@ export default function GraphView({notes,folders,selectedId,onOpenNote}:{notes:G
       <button type="button" onClick={()=>setPhysics({...DEFAULT_PHYSICS})}>Reset physics</button>
       <small>Changes apply live and are saved on this device.</small>
     </div>}
+    <div className={`graph-stage ${graphFullscreen ? 'graph-stage-fullscreen' : ''}`}>
+      <div className="graph-corner-hit" aria-hidden="true" />
+      <button
+        type="button"
+        className="graph-fullscreen-button"
+        aria-label={graphFullscreen ? 'Exit graph fullscreen' : 'Expand graph to fullscreen'}
+        title={graphFullscreen ? 'Exit fullscreen (Esc)' : 'Fullscreen graph'}
+        onClick={() => setGraphFullscreen(value => !value)}
+      >
+        {graphFullscreen ? '⤢ Exit fullscreen' : '⛶ Fullscreen'}
+      </button>
     {dimension==='3d' ? <Graph3D nodes={visible.nodes} edges={visible.edges} selectedId={selectedId} onOpenNote={onOpenNote} search={search} physics={physics} resetKey={reset3D}/> : <div className="graph-canvas"><svg ref={svg} viewBox={`0 0 ${W} ${H}`} onWheel={wheel} onPointerDown={e=>down(e)} onPointerMove={move} onPointerUp={up} onPointerCancel={up} aria-label="Interactive notes network">
       <g transform={`translate(${W/2+transform.x} ${H/2+transform.y}) scale(${transform.k}) translate(${-W/2} ${-H/2})`}>
         {visible.edges.map((e,i)=>{const a=positions.get(e.source)!,b=positions.get(e.target)!;return <line key={`${e.kind}-${i}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} className={`graph-edge graph-edge-${e.kind}`}/>;})}
         {visible.nodes.map(n=>{const p=positions.get(n.id)!;const selected=n.id===selectedId;const faded=!isMatch(n);return <g key={n.id} className={`graph-node ${n.kind==='folder'?'graph-folder-node':''} ${selected?'selected':''} ${faded?'dimmed':''}`} transform={`translate(${p.x} ${p.y})`} onPointerDown={e=>down(e,n.id)} style={{cursor:'grab'}}>{n.kind==='folder' ? <rect x={-10} y={-9} width={20} height={18} rx={4} fill="#e2ad4e" stroke="#ffe0a2" strokeWidth={1.5}/> : <circle r={Math.min(14,5+Math.sqrt(n.degree)*2.2)} fill={color(n.folder)}/>}<text y={-15} textAnchor="middle">{n.title.length>26?n.title.slice(0,25)+'…':n.title}</text><title>{n.title}{n.folder?` — ${n.folder}`:''}</title></g>;})}
       </g></svg>{!visible.nodes.length&&<div className="graph-empty">No notes to display in this view.</div>}</div>}
+    </div>
     <footer className="graph-footer"><span><i className="graph-legend-wiki"/> Wiki links</span><span><i className="graph-legend-folder"/> Same folder</span><span>▣ Folder hierarchy</span><span><i className="graph-legend-content"/> Similar content</span><span>{dimension==='3d'?'Drag to orbit · Scroll to zoom · Click a note to open':'Drag nodes · Scroll to zoom · Drag background to pan · Click to open'}</span></footer>
   </section>;
 }
