@@ -99,6 +99,7 @@ export default function GraphView({notes,folders,selectedId,onOpenNote}:{notes:G
   const [dimension,setDimension]=useState<'2d'|'3d'>(()=>{try{return localStorage.getItem('notes-graph-dimension')==='3d'?'3d':'2d'}catch{return '2d'}});
   const [physicsOpen,setPhysicsOpen]=useState(false);
   const [reset3D,setReset3D]=useState(0);
+  const [fit3D,setFit3D]=useState(0);
   const [layout,setLayout]=useState<Record<string,{x:number;y:number}>>({});
   const motion=useRef(new Map<string,{x:number;y:number;vx:number;vy:number}>());
   const dragged=useRef<string|null>(null);
@@ -193,10 +194,20 @@ export default function GraphView({notes,folders,selectedId,onOpenNote}:{notes:G
     else if(p.node){const n=motion.current.get(p.node);if(n){n.x+=dx*W/rect.width/transform.k;n.y+=dy*H/rect.height/transform.k;n.vx=0;n.vy=0;}}
   }
   function up(e:PointerEvent<SVGElement>){const p=pointer.current;if(!p||p.id!==e.pointerId)return;if(p.node&&!p.moved && !p.node.startsWith('__graph_folder__:'))onOpenNote(p.node);pointer.current=null;dragged.current=null;}
-  function wheel(e:WheelEvent<SVGSVGElement>){e.preventDefault();const k=Math.max(.015,Math.min(4,transform.k*Math.exp(-e.deltaY*.001)));setTransform(t=>({...t,k}));}
+  function fitToGraph() {
+    if (dimension === '3d') { setFit3D(v => v + 1); return; }
+    const pts = [...positions.values()];
+    if (!pts.length) return;
+    const minX = Math.min(...pts.map(p => p.x)), maxX = Math.max(...pts.map(p => p.x));
+    const minY = Math.min(...pts.map(p => p.y)), maxY = Math.max(...pts.map(p => p.y));
+    const k = Math.max(.001, Math.min(4, .84 * Math.min(W / Math.max(1,maxX-minX), H / Math.max(1,maxY-minY))));
+    const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+    setTransform({ k, x: k * (W/2-cx), y: k * (H/2-cy) });
+  }
+  function wheel(e:WheelEvent<SVGSVGElement>){e.preventDefault();const k=Math.max(.001,Math.min(4,transform.k*Math.exp(-e.deltaY*.001)));setTransform(t=>({...t,k}));}
   return <section className="graph-view">
     <header className="graph-header"><div><h1>Knowledge Graph</h1><p>{notes.length} notes · {data.nodes.filter(n=>n.kind==='folder').length} folders · {data.edges.filter(e=>e.kind==='wiki').length} wiki links · {data.edges.filter(e=>e.kind!=='wiki').length} inferred connections</p></div>
-      <div className="graph-actions"><div className="graph-dimension-toggle" role="group" aria-label="Graph dimension"><button type="button" aria-pressed={dimension==='2d'} className={dimension==='2d'?'active':''} onClick={()=>setDimension('2d')}>2D</button><button type="button" aria-pressed={dimension==='3d'} className={dimension==='3d'?'active':''} onClick={()=>setDimension('3d')}>3D</button></div><button onClick={()=>setScope('global')} className={scope==='global'?'active':''}>Global</button><button onClick={()=>setScope('local')} className={scope==='local'?'active':''} disabled={!selectedId}>Local</button><button onClick={()=>{setTransform({x:0,y:0,k:1});motion.current=new Map(data.nodes.map(n=>[n.id,{x:n.x,y:n.y,vx:0,vy:0}]));setLayout({});setReset3D(v=>v+1);}}>Reset view</button><button onClick={()=>setPhysicsOpen(v=>!v)} aria-expanded={physicsOpen}>Physics {physicsOpen?"▴":"▾"}</button></div></header>
+      <div className="graph-actions"><div className="graph-dimension-toggle" role="group" aria-label="Graph dimension"><button type="button" aria-pressed={dimension==='2d'} className={dimension==='2d'?'active':''} onClick={()=>setDimension('2d')}>2D</button><button type="button" aria-pressed={dimension==='3d'} className={dimension==='3d'?'active':''} onClick={()=>setDimension('3d')}>3D</button></div><button onClick={()=>setScope('global')} className={scope==='global'?'active':''}>Global</button><button onClick={()=>setScope('local')} className={scope==='local'?'active':''} disabled={!selectedId}>Local</button><button onClick={()=>{setTransform({x:0,y:0,k:1});motion.current=new Map(data.nodes.map(n=>[n.id,{x:n.x,y:n.y,vx:0,vy:0}]));setLayout({});setReset3D(v=>v+1);}}>Reset view</button><button type="button" onClick={fitToGraph} title="Fit all visible nodes into the graph">Fit to graph</button><button onClick={()=>setPhysicsOpen(v=>!v)} aria-expanded={physicsOpen}>Physics {physicsOpen?"▴":"▾"}</button></div></header>
     <div className="graph-controls"><input aria-label="Search graph notes" placeholder="Search nodes..." value={search} onChange={e=>setSearch(e.target.value)}/><label><input type="checkbox" checked={autoFolder} onChange={e=>setAutoFolder(e.target.checked)}/> Same folder</label><label><input type="checkbox" checked={autoContent} onChange={e=>setAutoContent(e.target.checked)}/> Similar content</label><label><input type="checkbox" checked={showOrphans} onChange={e=>setShowOrphans(e.target.checked)}/> Unconnected</label></div>
     <div className={`graph-stage ${graphFullscreen ? 'graph-stage-fullscreen' : ''}`}>
       <div className="graph-top-hover-zone" aria-hidden="true" />
@@ -220,7 +231,7 @@ export default function GraphView({notes,folders,selectedId,onOpenNote}:{notes:G
       >
         {graphFullscreen ? '⤢ Exit fullscreen' : '⛶ Fullscreen'}
       </button>
-    {dimension==='3d' ? <Graph3D nodes={visible.nodes} edges={visible.edges} selectedId={selectedId} onOpenNote={onOpenNote} search={search} physics={physics} resetKey={reset3D}/> : <div className="graph-canvas"><svg ref={svg} viewBox={`0 0 ${W} ${H}`} onWheel={wheel} onPointerDown={e=>down(e)} onPointerMove={move} onPointerUp={up} onPointerCancel={up} aria-label="Interactive notes network">
+    {dimension==='3d' ? <Graph3D nodes={visible.nodes} edges={visible.edges} selectedId={selectedId} onOpenNote={onOpenNote} search={search} physics={physics} resetKey={reset3D} fitKey={fit3D}/> : <div className="graph-canvas"><svg ref={svg} viewBox={`0 0 ${W} ${H}`} onWheel={wheel} onPointerDown={e=>down(e)} onPointerMove={move} onPointerUp={up} onPointerCancel={up} aria-label="Interactive notes network">
       <g transform={`translate(${W/2+transform.x} ${H/2+transform.y}) scale(${transform.k}) translate(${-W/2} ${-H/2})`}>
         {visible.edges.map((e,i)=>{const a=positions.get(e.source)!,b=positions.get(e.target)!;return <line key={`${e.kind}-${i}`} x1={a.x} y1={a.y} x2={b.x} y2={b.y} className={`graph-edge graph-edge-${e.kind}`}/>;})}
         {visible.nodes.map(n=>{const p=positions.get(n.id)!;const selected=n.id===selectedId;const faded=!isMatch(n);return <g key={n.id} className={`graph-node ${n.kind==='folder'?'graph-folder-node':''} ${selected?'selected':''} ${faded?'dimmed':''}`} transform={`translate(${p.x} ${p.y})`} onPointerDown={e=>down(e,n.id)} style={{cursor:'grab'}}>{n.kind==='folder' ? <rect x={-10} y={-9} width={20} height={18} rx={4} fill="#e2ad4e" stroke="#ffe0a2" strokeWidth={1.5}/> : <circle r={Math.min(14,5+Math.sqrt(n.degree)*2.2)} fill={color(n.folder)}/>}<text y={-15} textAnchor="middle">{n.title.length>26?n.title.slice(0,25)+'…':n.title}</text><title>{n.title}{n.folder?` — ${n.folder}`:''}</title></g>;})}

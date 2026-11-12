@@ -14,9 +14,9 @@ function seed(n: Node): Point {
   const r=85+(h%190);
   return {x:Math.cos(theta)*Math.cos(phi)*r,y:Math.sin(phi)*r,z:Math.sin(theta)*Math.cos(phi)*r,vx:0,vy:0,vz:0};
 }
-export default function Graph3D({nodes,edges,selectedId,onOpenNote,search,physics,resetKey}:{
+export default function Graph3D({nodes,edges,selectedId,onOpenNote,search,physics,resetKey,fitKey}:{
   nodes:Node[]; edges:Edge[]; selectedId:string|null; onOpenNote:(id:string)=>void;
-  search:string; physics:Physics; resetKey:number;
+  search:string; physics:Physics; resetKey:number; fitKey:number;
 }) {
   const [camera,setCamera]=useState<Camera>({yaw:-.42,pitch:.25,zoom:1});
   const [positions,setPositions]=useState<Record<string,{x:number;y:number;z:number}>>({});
@@ -85,6 +85,26 @@ export default function Graph3D({nodes,edges,selectedId,onOpenNote,search,physic
     frame=requestAnimationFrame(tick);
     return()=>{running=false;cancelAnimationFrame(frame)};
   },[nodes,edges,physics]);
+  // Fit the current 3D network at the existing camera orientation.
+  // Projection uses the same perspective math as the renderer.
+  useEffect(() => {
+    if (!fitKey || !nodes.length) return;
+    const cy=Math.cos(camera.yaw), sy=Math.sin(camera.yaw);
+    const cp=Math.cos(camera.pitch), sp=Math.sin(camera.pitch);
+    let maxX=1,maxY=1;
+    for (const n of nodes) {
+      const p=points.current.get(n.id) || seed(n);
+      const rx=p.x*cy-p.z*sy, rz=p.x*sy+p.z*cy;
+      const ry=p.y*cp-rz*sp, depth=p.y*sp+rz*cp;
+      const perspective=850/(850+Math.max(-700,depth));
+      maxX=Math.max(maxX,Math.abs(rx*perspective));
+      maxY=Math.max(maxY,Math.abs(ry*perspective));
+    }
+    const zoom=Math.max(.001,Math.min(4,.84*Math.min(W/(2*maxX),H/(2*maxY))));
+    setCamera(c=>({...c,zoom}));
+  // Fit is only triggered by the toolbar, not every simulation frame.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  },[fitKey]);
   const projected=useMemo(()=>{
     const result=new Map<string,{x:number;y:number;depth:number;scale:number}>();
     const cy=Math.cos(camera.yaw),sy=Math.sin(camera.yaw);
@@ -94,7 +114,7 @@ export default function Graph3D({nodes,edges,selectedId,onOpenNote,search,physic
       const rx=p.x*cy-p.z*sy, rz=p.x*sy+p.z*cy;
       const ry=p.y*cp-rz*sp, depth=p.y*sp+rz*cp;
       const perspective=850/(850+Math.max(-700,depth));
-      const scale=Math.max(.005,Math.min(2.5,perspective*camera.zoom));
+      const scale=Math.max(.0001,Math.min(2.5,perspective*camera.zoom));
       result.set(n.id,{x:W/2+rx*scale,y:H/2+ry*scale,depth,scale});
     }
     return result;
@@ -119,7 +139,7 @@ export default function Graph3D({nodes,edges,selectedId,onOpenNote,search,physic
     pointer.current=null;
   };
   const wheel=(e:WheelEvent<SVGSVGElement>)=>{
-    e.preventDefault();setCamera(c=>({...c,zoom:Math.max(.015,Math.min(4,c.zoom*Math.exp(-e.deltaY*.001)))}));
+    e.preventDefault();setCamera(c=>({...c,zoom:Math.max(.001,Math.min(4,c.zoom*Math.exp(-e.deltaY*.001)))}));
   };
   const clickNode=(e:MouseEvent<SVGGElement>,id:string)=>{
     e.stopPropagation();if(!movedRecently.current&&!id.startsWith(folderPrefix))onOpenNote(id);
